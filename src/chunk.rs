@@ -1,0 +1,585 @@
+//! Parsed chunk representation and palette-index decoding.
+//!
+//! Mirrors MCA Selector's chunk renderers for three eras:
+//! - `ChunkRenderer_21w43a` for Minecraft 1.18+ (root-level `sections` with
+//!   `block_states`/`biomes` palettes),
+//! - `ChunkRenderer_20w17a`/`21w15a` for 1.13-1.17 (`Level.Sections` with
+//!   `Palette`/`BlockStates` plus chunk-level `Level.Biomes` integer ids),
+//! - `ChunkRenderer_15w32a` for 1.9-1.12 (`Level.Sections` with `Blocks`/
+//!   `Data` byte arrays and numeric block ids).
+
+use crate::error::WorldError;
+use crate::nbt::Nbt;
+
+/// Which chunk format a chunk was stored in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChunkFormat {
+    /// Minecraft 1.18+ (`21w43a`): root-level `sections` carrying per-section
+    /// `block_states` and `biomes` palettes.
+    Modern,
+    /// Minecraft 1.13-1.17: `Level.Sections` with `Palette`/`BlockStates`,
+    /// chunk-level `Level.Biomes` numeric ids.
+    Palette,
+    /// Minecraft 1.9-1.12: `Level.Sections` with `Blocks`/`Data` byte arrays
+    /// (pre-flattening numeric block ids).
+    Legacy,
+}
+
+/// Chunk-level biome storage for the 1.9-1.17 formats.
+#[derive(Debug, Clone)]
+pub enum LegacyBiomes {
+    /// 1.13/1.14 (and 1.9-1.12): one biome per column, index `z*16 + x`
+    /// (256 entries).
+    Columns(Vec<u8>),
+    /// 1.15-1.17: one biome per 4x4x4 cell over the chunk, index
+    /// `(y>>2)*16 + (z>>2)*4 + (x>>2)` (1024 entries).
+    Grid(Vec<i32>),
+}
+
+impl LegacyBiomes {
+    /// Biome id for a block at local `(x, z)` and absolute height `y_abs`.
+    pub fn biome_id(&self, x: usize, z: usize, y_abs: i32) -> u8 {
+        match self {
+            LegacyBiomes::Columns(cols) => cols.get(z * 16 + x).copied().unwrap_or(0),
+            LegacyBiomes::Grid(grid) => {
+                let y = y_abs.clamp(0, 255) as usize >> 2;
+                let idx = y * 16 + ((z >> 2) & 0x3) * 4 + ((x >> 2) & 0x3);
+                grid.get(idx)
+                    .map(|&v| v.clamp(0, 255) as u8)
+                    .unwrap_or(0)
+            }
+        }
+    }
+}
+
+/// A single block state: block id + its properties.
+#[derive(Debug, Clone)]
+pub struct BlockState {
+    pub name: String,
+    pub properties: Vec<(String, String)>,
+}
+
+impl BlockState {
+    fn from_nbt(compound: &Nbt) -> BlockState {
+        let name = compound
+            .get("Name")
+            .and_then(|n| n.as_str())
+            .unwrap_or("")
+            .to_string();
+        let mut properties = Vec::new();
+        if let Some(fields) = compound.get("Properties").and_then(|p| p.as_compound()) {
+            for (key, value) in fields {
+                if let Some(value) = value.as_str() {
+                    properties.push((key.clone(), value.to_string()));
+                }
+            }
+        }
+        BlockState { name, properties }
+    }
+}
+
+/// Reads a section's packed long array, accepting both `LongArray` and
+/// `ByteArray` NBT storage (1.13-1.17 used bytes).
+fn long_array(tag: Option<&Nbt>) -> Vec<u64> {
+    match tag {
+        Some(t) => {
+            if let Some(longs) = t.as_long_array() {
+                longs.iter().map(|l| *l as u64).collect()
+            } else if let Some(bytes) = t.as_byte_array() {
+                let mut out = Vec::with_capacity(bytes.len() / 8);
+                for chunk in bytes.chunks_exact(8) {
+                    let mut buf = [0u8; 8];
+                    buf.copy_from_slice(chunk);
+                    out.push(u64::from_be_bytes(buf));
+                }
+                out
+            } else {
+                Vec::new()
+            }
+        }
+        None => Vec::new(),
+    }
+}
+
+/// One 16x16x16 section (Y index in the chunk).
+#[derive(Debug, Clone)]
+pub struct Section {
+    pub y: i32,
+    pub block_palette: Vec<BlockState>,
+    pub block_data: Vec<u64>,
+    pub biome_palette: Vec<String>,
+    pub biome_data: Vec<u64>,
+    /// Pre-flattening (1.9-1.12) block ids, 4096 bytes.
+    pub blocks: Vec<u8>,
+    /// Pre-flattening block data nibbles, 2048 bytes.
+    pub data: Vec<u8>,
+}
+
+impl Section {
+    fn empty(y: i32) -> Section {
+        Section {
+            y,
+            block_palette: Vec::new(),
+            block_data: Vec::new(),
+            biome_palette: Vec::new(),
+            biome_data: Vec::new(),
+            blocks: Vec::new(),
+            data: Vec::new(),
+        }
+    }
+
+    fn from_nbt(compound: &Nbt) -> Section {
+        let y = compound.get("Y").and_then(|n| n.as_i32()).unwrap_or(0);
+        // Modern: block_states / biomes compounds; 1.13-1.17: capitalized
+        // Palette / BlockStates fields directly on the section.
+        let (block_palette, block_data) = match compound.get("block_states") {
+            Some(block_states) => (
+                block_states
+                    .get("palette")
+                    .and_then(|p| p.as_list())
+                    .map(|palette| palette.iter().map(BlockState::from_nbt).collect())
+                    .unwrap_or_default(),
+                long_array(block_states.get("data")),
+            ),
+            None => (
+                compound
+                    .get("Palette")
+                    .and_then(|p| p.as_list())
+                    .map(|palette| palette.iter().map(BlockState::from_nbt).collect())
+                    .unwrap_or_default(),
+                long_array(compound.get("BlockStates")),
+            ),
+        };
+        let (biome_palette, biome_data) = match compound.get("biomes") {
+            Some(biomes) => (
+                biomes
+                    .get("palette")
+                    .and_then(|p| p.as_list())
+                    .map(|palette| {
+                        palette
+                            .iter()
+                            .filter_map(|p| p.as_str().map(|s| s.to_string()))
+                            .collect()
+                    })
+                    .unwrap_or_default(),
+                long_array(biomes.get("data")),
+            ),
+            None => (Vec::new(), Vec::new()),
+        };
+        let blocks = compound
+            .get("Blocks")
+            .and_then(|n| n.as_byte_array())
+            .map(|b| b.to_vec())
+            .unwrap_or_default();
+        let data = compound
+            .get("Data")
+            .and_then(|n| n.as_byte_array())
+            .map(|b| b.to_vec())
+            .unwrap_or_default();
+        Section {
+            y,
+            block_palette,
+            block_data,
+            biome_palette,
+            biome_data,
+            blocks,
+            data,
+        }
+    }
+
+    /// Number of bits per block state index (0 if the section has no data,
+    /// meaning a single-entry palette).
+    fn block_bits(&self) -> usize {
+        // Java: data.length (bytes) >> 9
+        (self.block_data.len() * 8) >> 9
+    }
+
+    /// Number of bits per biome index (0 = single-entry palette).
+    fn biome_bits(&self) -> usize {
+        // Java: data.length (bytes) >> 3 == number of longs.
+        self.biome_data.len()
+    }
+
+    /// Index into the block palette for a block at local coords.
+    pub fn block_palette_index(&self, x: usize, y: usize, z: usize) -> Option<usize> {
+        if self.block_palette.is_empty() {
+            return None;
+        }
+        let bits = self.block_bits();
+        if bits == 0 {
+            return Some(0);
+        }
+        let clean = (2u64 << (bits - 1)) - 1;
+        let indexes_per_long = 64 / bits;
+        let index = y * 256 + z * 16 + x;
+        let long_index = index / indexes_per_long;
+        let start_bit = (index % indexes_per_long) * bits;
+        let value = self.block_data.get(long_index)?;
+        let palette_index = (value >> start_bit) & clean;
+        if palette_index as usize >= self.block_palette.len() {
+            return None;
+        }
+        Some(palette_index as usize)
+    }
+
+    /// Index into the biome palette for the 4x4x4 biome cell containing
+    /// block coords (x, y, z).
+    pub fn biome_palette_index(&self, x: usize, y: usize, z: usize) -> Option<usize> {
+        if self.biome_palette.is_empty() {
+            return None;
+        }
+        let bits = self.biome_bits();
+        if bits == 0 {
+            return Some(0);
+        }
+        let clean = (2u64 << (bits - 1)) - 1;
+        let indexes_per_long = 64 / bits;
+        let index = ((y >> 2) & 0xF) * 16 + ((z >> 2) & 0xF) * 4 + ((x >> 2) & 0xF);
+        let long_index = index / indexes_per_long;
+        let start_bit = (index % indexes_per_long) * bits;
+        let value = self.biome_data.get(long_index)?;
+        let palette_index = (value >> start_bit) & clean;
+        if palette_index as usize >= self.biome_palette.len() {
+            return None;
+        }
+        Some(palette_index as usize)
+    }
+
+    /// Pre-flattening block key `(block_id << 4) | data` at local coords.
+    pub fn legacy_block_id(&self, x: usize, y: usize, z: usize) -> Option<u16> {
+        if self.blocks.is_empty() {
+            return None;
+        }
+        let index = y * 256 + z * 16 + x;
+        let block = *self.blocks.get(index)?;
+        let nibble = self.data.get(index >> 1).copied().unwrap_or(0);
+        let data = if index & 1 == 0 {
+            nibble & 0x0F
+        } else {
+            nibble >> 4
+        };
+        Some(((block as u16) << 4) | (data as u16))
+    }
+}
+
+/// A parsed chunk, ready for rendering.
+#[derive(Debug, Clone)]
+pub struct Chunk {
+    /// Absolute chunk coords.
+    pub x: i32,
+    pub z: i32,
+    /// Y index of the bottom section.
+    pub y_min: i32,
+    /// Sections ordered by Y, bottom first.
+    pub sections: Vec<Section>,
+    /// Storage format of this chunk.
+    pub format: ChunkFormat,
+    /// Chunk-level biomes for the 1.9-1.17 formats.
+    pub legacy_biomes: Option<LegacyBiomes>,
+}
+
+impl Chunk {
+    /// Parses a chunk from its root NBT compound, auto-detecting the format.
+    pub fn parse(root: &Nbt) -> Result<Chunk, WorldError> {
+        if let Some(sections) = root.get("sections").and_then(|s| s.as_list()) {
+            return Self::parse_modern(root, sections);
+        }
+        if let Some(level) = root.get("Level") {
+            if let Some(sections) = level.get("Sections").and_then(|s| s.as_list()) {
+                return Self::parse_old(root, level, sections);
+            }
+        }
+        Err(WorldError::Nbt("chunk format not recognized".to_string()))
+    }
+
+    /// 1.18+ (`21w43a`) format: sections in the root compound.
+    fn parse_modern(root: &Nbt, sections: &[Nbt]) -> Result<Chunk, WorldError> {
+        let (x, z) = chunk_coords(root, None)?;
+        let y_min = root
+            .get("yPos")
+            .and_then(|n| n.as_i32())
+            .ok_or_else(|| WorldError::Nbt("chunk missing yPos".to_string()))?;
+
+        let mut raw: Vec<Section> = sections
+            .iter()
+            .map(Section::from_nbt)
+            .filter(|s| s.y >= y_min)
+            .collect();
+        raw.sort_by_key(|s| s.y);
+
+        Ok(Chunk {
+            x,
+            z,
+            y_min,
+            sections: spanned_sections(raw, y_min),
+            format: ChunkFormat::Modern,
+            legacy_biomes: None,
+        })
+    }
+
+    /// 1.9-1.17 formats: sections nested under `Level`, biomes at chunk level.
+    fn parse_old(root: &Nbt, level: &Nbt, sections: &[Nbt]) -> Result<Chunk, WorldError> {
+        let (x, z) = chunk_coords(root, Some(level))?;
+
+        let has_palette = sections
+            .iter()
+            .any(|s| s.get("Palette").is_some() || s.get("BlockStates").is_some());
+        let has_blocks = sections.iter().any(|s| s.get("Blocks").is_some());
+
+        let format = if has_palette {
+            ChunkFormat::Palette
+        } else if has_blocks {
+            ChunkFormat::Legacy
+        } else {
+            ChunkFormat::Palette
+        };
+
+        // Old worlds span y = 0..255; negative-Y sections (1.17 cave data)
+        // are ignored, matching MCA Selector's 20w17a renderer.
+        let mut raw: Vec<Section> = sections
+            .iter()
+            .map(Section::from_nbt)
+            .filter(|s| s.y >= 0 && s.y <= 15)
+            .collect();
+        raw.sort_by_key(|s| s.y);
+
+        Ok(Chunk {
+            x,
+            z,
+            y_min: 0,
+            sections: spanned_sections(raw, 0),
+            format,
+            legacy_biomes: legacy_biomes_from(level),
+        })
+    }
+
+    /// Height (in blocks) of the top of the topmost section.
+    pub fn top_y(&self) -> i32 {
+        self.y_min * 16 + self.sections.len() as i32 * 16
+    }
+}
+
+/// Resolves chunk coords from the root (1.13+) or the `Level` compound
+/// (1.9-1.12).
+fn chunk_coords(root: &Nbt, level: Option<&Nbt>) -> Result<(i32, i32), WorldError> {
+    let x = root
+        .get("xPos")
+        .or_else(|| level.and_then(|l| l.get("xPos")))
+        .and_then(|n| n.as_i32())
+        .ok_or_else(|| WorldError::Nbt("chunk missing xPos".to_string()))?;
+    let z = root
+        .get("zPos")
+        .or_else(|| level.and_then(|l| l.get("zPos")))
+        .and_then(|n| n.as_i32())
+        .ok_or_else(|| WorldError::Nbt("chunk missing zPos".to_string()))?;
+    Ok((x, z))
+}
+
+/// Reads the chunk-level biome storage, translating 1.15+ byte-encoded ints.
+fn legacy_biomes_from(level: &Nbt) -> Option<LegacyBiomes> {
+    match level.get("Biomes") {
+        Some(Nbt::IntArray(ints)) if !ints.is_empty() => {
+            Some(LegacyBiomes::Grid(ints.clone()))
+        }
+        Some(Nbt::ByteArray(bytes)) if bytes.len() >= 1024 => Some(LegacyBiomes::Grid(
+            bytes
+                .chunks_exact(4)
+                .map(|c| i32::from_be_bytes([c[0], c[1], c[2], c[3]]))
+                .collect(),
+        )),
+        Some(Nbt::ByteArray(bytes)) => Some(LegacyBiomes::Columns(bytes.clone())),
+        _ => None,
+    }
+}
+
+/// Builds the dense section list from `y_min` to the topmost parsed section,
+/// inserting empty sections for gaps.
+fn spanned_sections(raw: Vec<Section>, y_min: i32) -> Vec<Section> {
+    let y_max = raw.last().map(|s| s.y).unwrap_or(y_min);
+    let count = (y_max - y_min + 1).max(0) as usize;
+    let mut out = Vec::with_capacity(count);
+    let mut next = y_min;
+    for section in raw {
+        while next < section.y {
+            out.push(Section::empty(next));
+            next += 1;
+        }
+        out.push(section);
+        next += 1;
+    }
+    while (next as i64) <= y_max as i64 {
+        out.push(Section::empty(next));
+        next += 1;
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn name(n: &str) -> Nbt {
+        Nbt::Compound(vec![("Name".into(), Nbt::String(n.into()))])
+    }
+
+    /// Packs a single palette index per long, LSB-first, big-endian bytes.
+    fn pack_block_states(index: usize, value: u64) -> Vec<u8> {
+        let longs = 4096 / 64;
+        let mut data = vec![0u8; longs * 8];
+        for (i, b) in value.to_be_bytes().iter().enumerate() {
+            data[index * 8 + i] = *b;
+        }
+        data
+    }
+
+    fn palette_section(y: i32, palette: Vec<&str>, states: Vec<u8>) -> Nbt {
+        Nbt::Compound(vec![
+            ("Y".into(), Nbt::Int(y)),
+            (
+                "Palette".into(),
+                Nbt::List(palette.into_iter().map(name).collect()),
+            ),
+            ("BlockStates".into(), Nbt::ByteArray(states)),
+        ])
+    }
+
+    fn level_root(x: i32, z: i32, sections: Vec<Nbt>, biomes: Nbt) -> Nbt {
+        Nbt::Compound(vec![
+            ("xPos".into(), Nbt::Int(x)),
+            ("zPos".into(), Nbt::Int(z)),
+            (
+                "Level".into(),
+                Nbt::Compound(vec![
+                    ("Sections".into(), Nbt::List(sections)),
+                    ("Biomes".into(), biomes),
+                ]),
+            ),
+        ])
+    }
+
+    #[test]
+    fn parses_palette_format_chunk() {
+        // 1.13-1.17: Level.Sections with Palette/BlockStates, Level.Biomes
+        // per-column bytes. One real section plus a negative-Y (cave) section
+        // that must be dropped, and an air section to test the padding.
+        let sections = vec![
+            palette_section(0, vec!["minecraft:stone", "minecraft:grass_block"], {
+                // block (3,2,1) -> index 531 -> long 8, bit 19 (LSB-first).
+                let mut data = pack_block_states(8, 0);
+                data[8 * 8 + 7 - (19 / 8)] |= 1 << (19 % 8);
+                data
+            }),
+            palette_section(-1, vec!["minecraft:deepslate"], Vec::new()),
+            palette_section(15, vec!["minecraft:air"], Vec::new()),
+        ];
+        let mut biomes = vec![0u8; 256];
+        biomes[4 * 16 + 3] = 2;
+        let root = level_root(0, 0, sections, Nbt::ByteArray(biomes));
+
+        let chunk = Chunk::parse(&root).unwrap();
+        assert_eq!(chunk.format, ChunkFormat::Palette);
+        assert_eq!(chunk.x, 0);
+        assert_eq!(chunk.z, 0);
+        assert_eq!(chunk.y_min, 0);
+        // -1 section dropped, 0..15 padded -> 16 sections.
+        assert_eq!(chunk.sections.len(), 16);
+
+        let bottom = &chunk.sections[0];
+        assert_eq!(bottom.block_palette.len(), 2);
+        assert_eq!(bottom.block_palette[0].name, "minecraft:stone");
+        assert_eq!(bottom.block_palette_index(0, 0, 0), Some(0));
+        assert_eq!(bottom.block_palette_index(3, 2, 1), Some(1));
+
+        // Biome column (x=3, z=4) -> id 2.
+        let biomes = chunk.legacy_biomes.as_ref().unwrap();
+        assert_eq!(biomes.biome_id(3, 4, 0), 2);
+        assert_eq!(biomes.biome_id(0, 0, 0), 0);
+    }
+
+    #[test]
+    fn parses_grid_biomes() {
+        // 1.15-1.17 store biomes as 1024 ints (or byte-encoded ints).
+        let mut grid = vec![0i32; 1024];
+        grid[(64 >> 2) * 16 + (9 >> 2) * 4 + (5 >> 2)] = 12;
+        let root = level_root(
+            0,
+            0,
+            vec![palette_section(0, vec!["minecraft:stone"], Vec::new())],
+            Nbt::IntArray(grid),
+        );
+        let chunk = Chunk::parse(&root).unwrap();
+        let biomes = chunk.legacy_biomes.as_ref().unwrap();
+        // biome_id(x, z, y_abs): x=5, z=9, y=64 -> cell 16*16 + 2*4 + 1.
+        assert_eq!(biomes.biome_id(5, 9, 64), 12);
+        assert_eq!(biomes.biome_id(0, 0, 0), 0);
+
+        let mut bytes = vec![0u8; 4096];
+        bytes[2 * 4] = 0x00;
+        bytes[2 * 4 + 3] = 7;
+        let root = level_root(
+            0,
+            0,
+            vec![palette_section(0, vec!["minecraft:stone"], Vec::new())],
+            Nbt::ByteArray(bytes),
+        );
+        let chunk = Chunk::parse(&root).unwrap();
+        let biomes = chunk.legacy_biomes.as_ref().unwrap();
+        // Byte-encoded int at grid index 2 (x=8, z=0, y=0) = 0x00000007 = 7.
+        assert_eq!(biomes.biome_id(8, 0, 0), 7);
+    }
+
+    #[test]
+    fn parses_legacy_pre_flattening_chunk() {
+        // 1.9-1.12: Level.Sections with Blocks/Data byte arrays.
+        let mut blocks = vec![0u8; 4096];
+        let mut data = vec![0u8; 2048];
+        blocks[0] = 1; // block (0,0,0): id 1, index 0
+        blocks[257] = 5; // block (1,1,0): id 5, index 1*256 + 0*16 + 1
+        data[0] = 0x03; // index 0 (even): low nibble = 3
+        data[128] = 0x50; // index 257 (odd): high nibble = 5
+
+        let section = Nbt::Compound(vec![
+            ("Y".into(), Nbt::Int(0)),
+            ("Blocks".into(), Nbt::ByteArray(blocks)),
+            ("Data".into(), Nbt::ByteArray(data)),
+        ]);
+        let mut biomes = vec![0u8; 256];
+        biomes[3 * 16 + 7] = 9;
+        let root = level_root(0, 0, vec![section], Nbt::ByteArray(biomes));
+
+        let chunk = Chunk::parse(&root).unwrap();
+        assert_eq!(chunk.format, ChunkFormat::Legacy);
+
+        let bottom = &chunk.sections[0];
+        assert_eq!(bottom.legacy_block_id(0, 0, 0), Some(0x13)); // (1<<4)|3
+        assert_eq!(bottom.legacy_block_id(1, 1, 0), Some(0x55)); // (5<<4)|5
+        assert_eq!(bottom.legacy_block_id(2, 0, 0), Some(0x00));
+
+        let biomes = chunk.legacy_biomes.as_ref().unwrap();
+        assert_eq!(biomes.biome_id(7, 3, 0), 9);
+    }
+
+    #[test]
+    fn parses_modern_chunk() {
+        // 1.18+: root-level lowercase sections.
+        let root = Nbt::Compound(vec![
+            ("xPos".into(), Nbt::Int(0)),
+            ("zPos".into(), Nbt::Int(0)),
+            ("yPos".into(), Nbt::Int(-4)),
+            (
+                "sections".into(),
+                Nbt::List(vec![Nbt::Compound(vec![
+                    ("Y".into(), Nbt::Int(-4)),
+                    (
+                        "block_states".into(),
+                        Nbt::Compound(vec![("palette".into(), Nbt::List(vec![name("minecraft:air")]))]),
+                    ),
+                ])]),
+            ),
+        ]);
+        let chunk = Chunk::parse(&root).unwrap();
+        assert_eq!(chunk.format, ChunkFormat::Modern);
+        assert_eq!(chunk.y_min, -4);
+        assert_eq!(chunk.sections.len(), 1);
+    }
+}
