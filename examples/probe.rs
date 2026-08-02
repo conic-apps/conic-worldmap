@@ -56,7 +56,12 @@ fn main() {
     let top_str = top
         .iter()
         .take(8)
-        .map(|((r, g, b), n)| format!("#{r:02x}{g:02x}{b:02x}({:.1}%)", 100.0 * **n as f64 / opaque.max(1) as f64))
+        .map(|((r, g, b), n)| {
+            format!(
+                "#{r:02x}{g:02x}{b:02x}({:.1}%)",
+                100.0 * **n as f64 / opaque.max(1) as f64
+            )
+        })
         .collect::<Vec<_>>()
         .join(", ");
     println!("  top colors: {top_str}");

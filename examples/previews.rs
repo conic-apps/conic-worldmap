@@ -158,7 +158,9 @@ fn main() {
                 println!(
                     "verified {}: {w}x{h} ({:.1} KiB)",
                     out_path.display(),
-                    fs::metadata(&out_path).map(|m| m.len() as f64 / 1024.0).unwrap_or(0.0)
+                    fs::metadata(&out_path)
+                        .map(|m| m.len() as f64 / 1024.0)
+                        .unwrap_or(0.0)
                 );
                 analyze(&out_path);
                 verified += 1;
@@ -406,7 +408,11 @@ fn dense_centers(region_dir: &Path) -> Vec<(i32, i32)> {
     ranked.sort_by_key(|&((cx, cz), score)| (std::cmp::Reverse(score), cx, cz));
     if std::env::var("PREVIEWS_DEBUG").is_ok() {
         for ((cx, cz), score) in ranked.iter().take(8) {
-            eprintln!("  candidate cell ({cx},{cz}) score {score} -> center ({},{})", cx * 256 + 128, cz * 256 + 128);
+            eprintln!(
+                "  candidate cell ({cx},{cz}) score {score} -> center ({},{})",
+                cx * 256 + 128,
+                cz * 256 + 128
+            );
         }
     }
     for ((cx, cz), _) in ranked.into_iter().take(8) {

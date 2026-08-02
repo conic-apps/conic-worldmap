@@ -44,9 +44,7 @@ impl LegacyBiomes {
             LegacyBiomes::Grid(grid) => {
                 let y = y_abs.clamp(0, 255) as usize >> 2;
                 let idx = y * 16 + ((z >> 2) & 0x3) * 4 + ((x >> 2) & 0x3);
-                grid.get(idx)
-                    .map(|&v| v.clamp(0, 255) as u8)
-                    .unwrap_or(0)
+                grid.get(idx).map(|&v| v.clamp(0, 255) as u8).unwrap_or(0)
             }
         }
     }
@@ -378,9 +376,7 @@ fn chunk_coords(root: &Nbt, level: Option<&Nbt>) -> Result<(i32, i32), WorldErro
 /// Reads the chunk-level biome storage, translating 1.15+ byte-encoded ints.
 fn legacy_biomes_from(level: &Nbt) -> Option<LegacyBiomes> {
     match level.get("Biomes") {
-        Some(Nbt::IntArray(ints)) if !ints.is_empty() => {
-            Some(LegacyBiomes::Grid(ints.clone()))
-        }
+        Some(Nbt::IntArray(ints)) if !ints.is_empty() => Some(LegacyBiomes::Grid(ints.clone())),
         Some(Nbt::ByteArray(bytes)) if bytes.len() >= 1024 => Some(LegacyBiomes::Grid(
             bytes
                 .chunks_exact(4)
@@ -572,7 +568,10 @@ mod tests {
                     ("Y".into(), Nbt::Int(-4)),
                     (
                         "block_states".into(),
-                        Nbt::Compound(vec![("palette".into(), Nbt::List(vec![name("minecraft:air")]))]),
+                        Nbt::Compound(vec![(
+                            "palette".into(),
+                            Nbt::List(vec![name("minecraft:air")]),
+                        )]),
                     ),
                 ])]),
             ),
