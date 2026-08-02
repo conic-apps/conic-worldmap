@@ -163,15 +163,18 @@ impl ColorTable {
     }
 
     /// Loads the pre-flattening block/bimoe CSVs (Minecraft 1.9-1.12).
-    pub fn load_pre_flattening(colors_csv: &str, biome_csv: &str) -> Result<ColorTable, WorldError> {
+    pub fn load_pre_flattening(
+        colors_csv: &str,
+        biome_csv: &str,
+    ) -> Result<ColorTable, WorldError> {
         let mut legacy_blocks = HashMap::new();
         for (line_no, line) in colors_csv.lines().enumerate() {
             let mut fields = line.split(';');
             let id = parse_csv_u16(fields.next(), "block id", line_no)?;
             let data = parse_csv_u16(fields.next(), "block data", line_no)?;
-            let hex = fields
-                .next()
-                .ok_or_else(|| WorldError::Color(format!("colors.csv line {} missing color", line_no)))?;
+            let hex = fields.next().ok_or_else(|| {
+                WorldError::Color(format!("colors.csv line {} missing color", line_no))
+            })?;
             let color = u32::from_str_radix(hex, 16).map_err(|_| {
                 WorldError::Color(format!("colors.csv line {} invalid hex '{hex}'", line_no))
             })?;
@@ -349,10 +352,14 @@ fn parse_biome_fields(
     let mut parse = |what: &str| -> Result<u32, WorldError> {
         let hex = fields
             .next()
-            .ok_or_else(|| WorldError::Color(format!("biome_colors.csv line {line} missing {what}")))?
+            .ok_or_else(|| {
+                WorldError::Color(format!("biome_colors.csv line {line} missing {what}"))
+            })?
             .trim();
         u32::from_str_radix(hex, 16).map_err(|_| {
-            WorldError::Color(format!("biome_colors.csv line {line} invalid {what} color '{hex}'"))
+            WorldError::Color(format!(
+                "biome_colors.csv line {line} invalid {what} color '{hex}'"
+            ))
         })
     };
     Ok(BiomeDef {

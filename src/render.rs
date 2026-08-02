@@ -228,15 +228,8 @@ fn scan_column(
         let section_defs = &defs[si];
 
         for cy in (0..16usize).rev() {
-            let Some((block, state)) = block_at(
-                chunk,
-                section_defs,
-                section,
-                table,
-                bx,
-                cy,
-                bz,
-            ) else {
+            let Some((block, state)) = block_at(chunk, section_defs, section, table, bx, cy, bz)
+            else {
                 continue;
             };
             if block.transparent {

@@ -88,8 +88,7 @@ fn write_region(dir: &Path, region_x: i32, region_z: i32, chunk_nbt: &[u8]) {
     file[2] = offset_sector as u8;
     file[3] = sectors as u8;
 
-    file[offset_sector * 4096..offset_sector * 4096 + payload.len()]
-        .copy_from_slice(&payload);
+    file[offset_sector * 4096..offset_sector * 4096 + payload.len()].copy_from_slice(&payload);
 
     let path = dir.join(format!("region/r.{region_x}.{region_z}.mca"));
     std::fs::write(path, file).unwrap();
@@ -126,7 +125,11 @@ fn palette_chunk(data_version: i32) -> Vec<u8> {
         vec![
             compound(&[
                 (3, "Y", int(0)),
-                (9, "Palette", list(vec![block_name("minecraft:grass_block")], 10)),
+                (
+                    9,
+                    "Palette",
+                    list(vec![block_name("minecraft:grass_block")], 10),
+                ),
             ]),
             compound(&[
                 (3, "Y", int(1)),

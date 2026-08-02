@@ -301,7 +301,13 @@ mod tests {
         }
 
         // Legacy tables have integer biome tints, no namespaced biome list.
-        for json in [COLORS_1_13, COLORS_1_14, COLORS_1_15, COLORS_1_16, COLORS_1_17] {
+        for json in [
+            COLORS_1_13,
+            COLORS_1_14,
+            COLORS_1_15,
+            COLORS_1_16,
+            COLORS_1_17,
+        ] {
             let table = ColorTable::load_legacy(json, COLOR_PROPERTIES)
                 .unwrap_or_else(|e| panic!("failed to load legacy color table: {e}"));
             // Biome tints are keyed by numeric id.
