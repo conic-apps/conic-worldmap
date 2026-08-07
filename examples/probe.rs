@@ -9,7 +9,7 @@ fn main() {
     let cz: i32 = std::env::args().nth(3).unwrap().parse().unwrap();
     let size: u32 = std::env::args().nth(4).unwrap().parse().unwrap();
 
-    let mut world = WorldMap::open(&world_dir).unwrap();
+    let world = WorldMap::open(&world_dir).unwrap();
     let result = world
         .render(
             &RenderRequest::new(cx, cz, size, size),

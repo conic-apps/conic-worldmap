@@ -188,12 +188,14 @@ impl WorldMap {
     }
 
     /// Renders the requested rectangle into an RGBA buffer.
+    ///
+    /// Thread-safe: multiple renders can run concurrently on the same world.
     pub fn render(
-        &mut self,
+        &self,
         request: &RenderRequest,
         options: &RenderOptions,
     ) -> Result<RenderResult, WorldError> {
-        render::render(&mut self.cache, &self.color_table, request, options)
+        render::render(&self.cache, &self.color_table, request, options)
     }
 }
 

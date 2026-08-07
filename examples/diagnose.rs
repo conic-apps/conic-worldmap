@@ -107,7 +107,7 @@ fn main() {
         world.level().data_version,
         rd.display()
     );
-    let mut cache = RegionCache::new(&rd);
+    let cache = RegionCache::new(&rd);
     let ccx = cx >> 4;
     let ccz = cz >> 4;
 

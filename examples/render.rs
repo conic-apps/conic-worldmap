@@ -16,7 +16,7 @@ fn main() {
         .nth(3)
         .unwrap_or_else(|| "map.png".to_string());
 
-    let mut world = WorldMap::open_dimension(&world_dir, &dimension).expect("failed to open world");
+    let world = WorldMap::open_dimension(&world_dir, &dimension).expect("failed to open world");
     let level = world.level();
     println!(
         "opened {} [{}]: data version {}, spawn ({}, {}), dimensions: {:?}",

@@ -2,12 +2,15 @@
 //!
 //! Rendering visits chunk data repeatedly (e.g. when panning), so region
 //! files stay open in memory once loaded, evicted least-recently-used.
+//! The block-palette colors resolved for a chunk are cached alongside it, so
+//! tiles that share chunks don't re-resolve every palette entry per render.
 
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use crate::chunk::Chunk;
+use crate::color::{BlockDef, ColorTable};
 use crate::error::WorldError;
 use crate::nbt;
 use crate::region::{self, RegionPos};
@@ -17,21 +20,35 @@ use crate::region::{self, RegionPos};
 struct RegionEntry {
     /// One slot per chunk index (z*32 + x), `None` = empty or failed.
     chunks: Vec<Option<Arc<Chunk>>>,
+    /// Resolved block-palette colors, one `Vec<BlockDef>` per section, kept
+    /// in lockstep with `chunks` so both are evicted together.
+    defs: Vec<Option<Arc<Vec<Vec<BlockDef>>>>>,
 }
 
 impl RegionEntry {
     fn new() -> RegionEntry {
         RegionEntry {
             chunks: (0..1024).map(|_| None).collect(),
+            defs: (0..1024).map(|_| None).collect(),
         }
     }
 }
 
 /// LRU cache over [`Chunk`]s grouped by region.
+///
+/// Shared access is synchronized with an internal mutex so several render
+/// calls (e.g. tiles of one world) can run concurrently; chunk lookups are
+/// brief, and the pixel work happens outside the lock.
 #[derive(Debug)]
 pub struct RegionCache {
     region_dir: PathBuf,
     capacity: usize,
+    state: Mutex<CacheState>,
+}
+
+/// The lock-guarded cache contents.
+#[derive(Debug)]
+struct CacheState {
     entries: HashMap<RegionPos, RegionEntry>,
     order: VecDeque<RegionPos>,
 }
@@ -41,43 +58,78 @@ impl RegionCache {
         RegionCache {
             region_dir: region_dir.into(),
             capacity: 320,
-            entries: HashMap::new(),
-            order: VecDeque::new(),
+            state: Mutex::new(CacheState {
+                entries: HashMap::new(),
+                order: VecDeque::new(),
+            }),
         }
     }
 
     /// Returns the parsed chunk at absolute chunk coords, or `None` if the
     /// region/chunk is missing or unreadable.
-    pub fn chunk(&mut self, chunk_x: i32, chunk_z: i32) -> Option<Arc<Chunk>> {
+    pub fn chunk(&self, chunk_x: i32, chunk_z: i32) -> Option<Arc<Chunk>> {
         let region = RegionPos::from_block(chunk_x << 4, chunk_z << 4);
         let index = region.chunk_index(chunk_x, chunk_z);
-
         let region_dir = self.region_dir.clone();
 
-        if !self.entries.contains_key(&region) {
-            self.evict();
-            self.entries.insert(region, RegionEntry::new());
-        }
-        if let Some(pos) = self.order.iter().position(|r| *r == region) {
-            self.order.remove(pos);
-        }
-        self.order.push_back(region);
-
-        let entry = self.entries.get_mut(&region).unwrap();
+        let mut state = self.state.lock().unwrap();
+        let entry = touch_region(&mut state, self.capacity, region);
         if entry.chunks[index].is_none() {
             entry.chunks[index] = load_chunk(&region_dir, chunk_x, chunk_z);
+            entry.defs[index] = None;
         }
         entry.chunks[index].clone()
     }
 
-    fn evict(&mut self) {
-        while self.entries.len() >= self.capacity {
-            let oldest = match self.order.pop_front() {
-                Some(region) => region,
-                None => return,
-            };
-            self.entries.remove(&oldest);
+    /// Returns the parsed chunk at absolute chunk coords together with its
+    /// resolved block-palette colors, or `None` if the region/chunk is
+    /// missing or unreadable. The palette colors are computed once per loaded
+    /// chunk and reused across renders of overlapping tiles.
+    pub fn chunk_resolved(
+        &self,
+        chunk_x: i32,
+        chunk_z: i32,
+        table: &ColorTable,
+    ) -> Option<(Arc<Chunk>, Arc<Vec<Vec<BlockDef>>>)> {
+        let region = RegionPos::from_block(chunk_x << 4, chunk_z << 4);
+        let index = region.chunk_index(chunk_x, chunk_z);
+        let region_dir = self.region_dir.clone();
+
+        let mut state = self.state.lock().unwrap();
+        let entry = touch_region(&mut state, self.capacity, region);
+        if entry.chunks[index].is_none() {
+            entry.chunks[index] = load_chunk(&region_dir, chunk_x, chunk_z);
+            entry.defs[index] = None;
         }
+        let chunk = entry.chunks[index].clone()?;
+        if entry.defs[index].is_none() {
+            let defs = resolve_sections(&chunk, table);
+            entry.defs[index] = Some(Arc::new(defs));
+        }
+        let defs = entry.defs[index].clone().unwrap();
+        Some((chunk, defs))
+    }
+}
+
+fn touch_region(state: &mut CacheState, capacity: usize, region: RegionPos) -> &mut RegionEntry {
+    if !state.entries.contains_key(&region) {
+        evict(state, capacity);
+        state.entries.insert(region, RegionEntry::new());
+    }
+    if let Some(pos) = state.order.iter().position(|r| *r == region) {
+        state.order.remove(pos);
+    }
+    state.order.push_back(region);
+    state.entries.get_mut(&region).unwrap()
+}
+
+fn evict(state: &mut CacheState, capacity: usize) {
+    while state.entries.len() >= capacity {
+        let oldest = match state.order.pop_front() {
+            Some(region) => region,
+            None => return,
+        };
+        state.entries.remove(&oldest);
     }
 }
 
@@ -95,6 +147,28 @@ fn load_chunk(region_dir: &Path, chunk_x: i32, chunk_z: i32) -> Option<Arc<Chunk
         Ok(chunk) => Some(Arc::new(chunk)),
         Err(_) => None,
     }
+}
+
+/// Pre-resolves every block palette entry of a chunk into a [`BlockDef`].
+fn resolve_sections(chunk: &Chunk, table: &ColorTable) -> Vec<Vec<BlockDef>> {
+    chunk
+        .sections
+        .iter()
+        .map(|section| {
+            section
+                .block_palette
+                .iter()
+                .map(|state| {
+                    let props: Vec<(&str, &str)> = state
+                        .properties
+                        .iter()
+                        .map(|(k, v)| (k.as_str(), v.as_str()))
+                        .collect();
+                    table.resolve_block(&state.name, &props)
+                })
+                .collect()
+        })
+        .collect()
 }
 
 /// Returns a human-readable error for missing/unreadable worlds.

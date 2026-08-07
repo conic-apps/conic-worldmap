@@ -62,8 +62,12 @@ pub struct RenderResult {
 }
 
 /// Renders the world into an RGBA buffer.
+///
+/// Takes a shared cache reference so multiple render calls (e.g. tiles of one
+/// world) can run concurrently; chunk access is serialized internally but the
+/// per-pixel work runs outside the lock.
 pub fn render(
-    cache: &mut RegionCache,
+    cache: &RegionCache,
     table: &ColorTable,
     request: &RenderRequest,
     options: &RenderOptions,
@@ -88,13 +92,12 @@ pub fn render(
 
     for chunk_z in min_cz..=max_cz {
         for chunk_x in min_cx..=max_cx {
-            let Some(chunk) = cache.chunk(chunk_x, chunk_z) else {
+            let Some((chunk, defs)) = cache.chunk_resolved(chunk_x, chunk_z, table) else {
                 continue;
             };
             if chunk.sections.is_empty() {
                 continue;
             }
-            let defs = resolve_sections(&chunk, table);
             draw_chunk(
                 &chunk,
                 &defs,
@@ -131,28 +134,6 @@ pub fn render(
         width: w,
         height: h,
     })
-}
-
-/// Pre-resolves every block palette entry of a chunk into a [`BlockDef`].
-fn resolve_sections(chunk: &Chunk, table: &ColorTable) -> Vec<Vec<BlockDef>> {
-    chunk
-        .sections
-        .iter()
-        .map(|section| {
-            section
-                .block_palette
-                .iter()
-                .map(|state| {
-                    let props: Vec<(&str, &str)> = state
-                        .properties
-                        .iter()
-                        .map(|(k, v)| (k.as_str(), v.as_str()))
-                        .collect();
-                    table.resolve_block(&state.name, &props)
-                })
-                .collect()
-        })
-        .collect()
 }
 
 #[allow(clippy::too_many_arguments)]

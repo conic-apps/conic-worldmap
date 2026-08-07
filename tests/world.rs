@@ -28,7 +28,7 @@ fn renders_spawn_area() {
     if !world_dir_exists() {
         return;
     }
-    let mut world = WorldMap::open(WORLD_DIR).unwrap();
+    let world = WorldMap::open(WORLD_DIR).unwrap();
     let (sx, sz) = world.spawn();
     let result = world
         .render(
@@ -64,7 +64,7 @@ fn renders_without_water_and_shading() {
     if !world_dir_exists() {
         return;
     }
-    let mut world = WorldMap::open(WORLD_DIR).unwrap();
+    let world = WorldMap::open(WORLD_DIR).unwrap();
     let (sx, sz) = world.spawn();
     let result = world
         .render(
@@ -87,7 +87,7 @@ fn multiple_renders_are_stable() {
     if !world_dir_exists() {
         return;
     }
-    let mut world = WorldMap::open(WORLD_DIR).unwrap();
+    let world = WorldMap::open(WORLD_DIR).unwrap();
     let (sx, sz) = world.spawn();
     let req = RenderRequest::new(sx, sz, 64, 64);
     let a = world.render(&req, &RenderOptions::default()).unwrap();
@@ -157,7 +157,7 @@ fn renders_world_2_spawn() {
     if !world_2_exists() {
         return;
     }
-    let mut world = WorldMap::open(WORLD_2_DIR).unwrap();
+    let world = WorldMap::open(WORLD_2_DIR).unwrap();
     let (sx, sz) = world.spawn();
     let result = world
         .render(
