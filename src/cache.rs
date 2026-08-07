@@ -34,6 +34,9 @@ impl RegionEntry {
     }
 }
 
+/// A loaded chunk together with its resolved block-palette colors.
+type ResolvedChunk = (Arc<Chunk>, Arc<Vec<Vec<BlockDef>>>);
+
 /// LRU cache over [`Chunk`]s grouped by region.
 ///
 /// Shared access is synchronized with an internal mutex so several render
@@ -90,7 +93,7 @@ impl RegionCache {
         chunk_x: i32,
         chunk_z: i32,
         table: &ColorTable,
-    ) -> Option<(Arc<Chunk>, Arc<Vec<Vec<BlockDef>>>)> {
+    ) -> Option<ResolvedChunk> {
         let region = RegionPos::from_block(chunk_x << 4, chunk_z << 4);
         let index = region.chunk_index(chunk_x, chunk_z);
         let region_dir = self.region_dir.clone();

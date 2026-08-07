@@ -8,6 +8,8 @@ use std::path::PathBuf;
 
 use conic_worldmap::{Chunk, RegionCache, WorldMap};
 
+type BlockStats = (usize, HashMap<String, usize>, Vec<(String, i32, i32, i32)>);
+
 fn region_dir(world: &WorldMap) -> PathBuf {
     let wd = world.world_dir();
     let legacy = wd.join("region");
@@ -19,7 +21,7 @@ fn region_dir(world: &WorldMap) -> PathBuf {
         .join("region")
 }
 
-fn count_blocks(chunk: &Chunk) -> (usize, HashMap<String, usize>, Vec<(String, i32, i32, i32)>) {
+fn count_blocks(chunk: &Chunk) -> BlockStats {
     let mut non_air = 0usize;
     let mut names: HashMap<String, usize> = HashMap::new();
     let mut positions: Vec<(String, i32, i32, i32)> = Vec::new();
