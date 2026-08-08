@@ -4,7 +4,11 @@
 //! files stay open in memory once loaded, evicted least-recently-used.
 //! The block-palette colors resolved for a chunk are cached alongside it, so
 //! tiles that share chunks don't re-resolve every palette entry per render.
+//! The cache is bounded by a budget of *loaded chunks* (regions can vary
+//! wildly in how many chunks are populated), keeping memory from growing
+//! without bound while browsing large areas.
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -23,6 +27,8 @@ struct RegionEntry {
     /// Resolved block-palette colors, one `Vec<BlockDef>` per section, kept
     /// in lockstep with `chunks` so both are evicted together.
     defs: Vec<Option<Arc<Vec<Vec<BlockDef>>>>>,
+    /// Number of populated chunk slots.
+    loaded: usize,
 }
 
 impl RegionEntry {
@@ -30,6 +36,7 @@ impl RegionEntry {
         RegionEntry {
             chunks: (0..1024).map(|_| None).collect(),
             defs: (0..1024).map(|_| None).collect(),
+            loaded: 0,
         }
     }
 }
@@ -45,6 +52,7 @@ type ResolvedChunk = (Arc<Chunk>, Arc<Vec<Vec<BlockDef>>>);
 #[derive(Debug)]
 pub struct RegionCache {
     region_dir: PathBuf,
+    /// Maximum number of loaded chunks kept in memory (LRU).
     capacity: usize,
     state: Mutex<CacheState>,
 }
@@ -54,16 +62,18 @@ pub struct RegionCache {
 struct CacheState {
     entries: HashMap<RegionPos, RegionEntry>,
     order: VecDeque<RegionPos>,
+    loaded: usize,
 }
 
 impl RegionCache {
     pub fn new(region_dir: impl Into<PathBuf>) -> RegionCache {
         RegionCache {
             region_dir: region_dir.into(),
-            capacity: 320,
+            capacity: 2048,
             state: Mutex::new(CacheState {
                 entries: HashMap::new(),
                 order: VecDeque::new(),
+                loaded: 0,
             }),
         }
     }
@@ -74,14 +84,22 @@ impl RegionCache {
         let region = RegionPos::from_block(chunk_x << 4, chunk_z << 4);
         let index = region.chunk_index(chunk_x, chunk_z);
         let region_dir = self.region_dir.clone();
+        let capacity = self.capacity;
 
         let mut state = self.state.lock().unwrap();
-        let entry = touch_region(&mut state, self.capacity, region);
-        if entry.chunks[index].is_none() {
-            entry.chunks[index] = load_chunk(&region_dir, chunk_x, chunk_z);
-            entry.defs[index] = None;
-        }
-        entry.chunks[index].clone()
+        ensure_loaded(
+            &mut state,
+            &region_dir,
+            region,
+            chunk_x,
+            chunk_z,
+            index,
+            capacity,
+        );
+        state
+            .entries
+            .get(&region)
+            .and_then(|entry| entry.chunks[index].clone())
     }
 
     /// Returns the parsed chunk at absolute chunk coords together with its
@@ -97,27 +115,37 @@ impl RegionCache {
         let region = RegionPos::from_block(chunk_x << 4, chunk_z << 4);
         let index = region.chunk_index(chunk_x, chunk_z);
         let region_dir = self.region_dir.clone();
+        let capacity = self.capacity;
 
         let mut state = self.state.lock().unwrap();
-        let entry = touch_region(&mut state, self.capacity, region);
-        if entry.chunks[index].is_none() {
-            entry.chunks[index] = load_chunk(&region_dir, chunk_x, chunk_z);
-            entry.defs[index] = None;
-        }
-        let chunk = entry.chunks[index].clone()?;
-        if entry.defs[index].is_none() {
-            let defs = resolve_sections(&chunk, table);
-            entry.defs[index] = Some(Arc::new(defs));
-        }
-        let defs = entry.defs[index].clone().unwrap();
+        ensure_loaded(
+            &mut state,
+            &region_dir,
+            region,
+            chunk_x,
+            chunk_z,
+            index,
+            capacity,
+        );
+        let chunk = state
+            .entries
+            .get(&region)
+            .and_then(|entry| entry.chunks[index].clone())?;
+        let defs = {
+            let entry = state.entries.get_mut(&region).unwrap();
+            if entry.defs[index].is_none() {
+                let defs = resolve_sections(&chunk, table);
+                entry.defs[index] = Some(Arc::new(defs));
+            }
+            entry.defs[index].clone().unwrap()
+        };
         Some((chunk, defs))
     }
 }
 
-fn touch_region(state: &mut CacheState, capacity: usize, region: RegionPos) -> &mut RegionEntry {
-    if !state.entries.contains_key(&region) {
-        evict(state, capacity);
-        state.entries.insert(region, RegionEntry::new());
+fn touch_region(state: &mut CacheState, region: RegionPos) -> &mut RegionEntry {
+    if let Entry::Vacant(entry) = state.entries.entry(region) {
+        entry.insert(RegionEntry::new());
     }
     if let Some(pos) = state.order.iter().position(|r| *r == region) {
         state.order.remove(pos);
@@ -126,13 +154,44 @@ fn touch_region(state: &mut CacheState, capacity: usize, region: RegionPos) -> &
     state.entries.get_mut(&region).unwrap()
 }
 
-fn evict(state: &mut CacheState, capacity: usize) {
-    while state.entries.len() >= capacity {
+/// Loads a chunk into an empty slot, tracking the loaded count and evicting
+/// least-recently-used regions once the chunk budget is exceeded.
+fn ensure_loaded(
+    state: &mut CacheState,
+    region_dir: &Path,
+    region: RegionPos,
+    chunk_x: i32,
+    chunk_z: i32,
+    index: usize,
+    capacity: usize,
+) {
+    let mut newly_loaded = false;
+    {
+        let entry = touch_region(state, region);
+        if entry.chunks[index].is_none() {
+            if let Some(chunk) = load_chunk(region_dir, chunk_x, chunk_z) {
+                entry.chunks[index] = Some(chunk);
+                entry.defs[index] = None;
+                entry.loaded += 1;
+                newly_loaded = true;
+            }
+        }
+    }
+    if newly_loaded {
+        state.loaded += 1;
+        evict_until_below(state, capacity);
+    }
+}
+
+fn evict_until_below(state: &mut CacheState, capacity: usize) {
+    while state.loaded > capacity {
         let oldest = match state.order.pop_front() {
             Some(region) => region,
             None => return,
         };
-        state.entries.remove(&oldest);
+        if let Some(entry) = state.entries.remove(&oldest) {
+            state.loaded = state.loaded.saturating_sub(entry.loaded);
+        }
     }
 }
 
