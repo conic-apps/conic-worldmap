@@ -84,8 +84,9 @@ fn long_array(tag: Option<&Nbt>) -> Vec<u64> {
             if let Some(longs) = t.as_long_array() {
                 longs.iter().map(|l| *l as u64).collect()
             } else if let Some(bytes) = t.as_byte_array() {
-                let mut out = Vec::with_capacity(bytes.len() / 8);
-                for chunk in bytes.chunks_exact(8) {
+                let (chunks, _) = bytes.as_chunks::<8>();
+                let mut out = Vec::with_capacity(chunks.len());
+                for chunk in chunks {
                     let mut buf = [0u8; 8];
                     buf.copy_from_slice(chunk);
                     out.push(u64::from_be_bytes(buf));
@@ -379,7 +380,9 @@ fn legacy_biomes_from(level: &Nbt) -> Option<LegacyBiomes> {
         Some(Nbt::IntArray(ints)) if !ints.is_empty() => Some(LegacyBiomes::Grid(ints.clone())),
         Some(Nbt::ByteArray(bytes)) if bytes.len() >= 1024 => Some(LegacyBiomes::Grid(
             bytes
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|c| i32::from_be_bytes([c[0], c[1], c[2], c[3]]))
                 .collect(),
         )),
