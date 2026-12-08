@@ -14,7 +14,9 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use conic_worldmap::{RenderOptions, RenderRequest, WorldMap, UNPARSED_PALETTE_ENTRY};
+use conic_worldmap::{
+    ColorTable, RegionCache, RenderOptions, RenderRequest, WorldMap, UNPARSED_PALETTE_ENTRY,
+};
 
 const TAG_BYTE: u8 = 1;
 const TAG_INT: u8 = 3;
@@ -323,4 +325,31 @@ fn reports_palette_entries_it_cannot_decode() {
         result.unknown_blocks,
         vec![UNPARSED_PALETTE_ENTRY.to_string()]
     );
+}
+
+/// Minimal tables with different stone colors, for the cache-identity test.
+fn test_table(stone: &str) -> ColorTable {
+    let colors = format!(
+        r#"{{"states":{{}},"colors":{{"minecraft:air":"000000","minecraft:stone":"{stone}"}},"tints":{{"minecraft:plains":["91bd59","77ab2f","3f76e4"]}}}}"#
+    );
+    let properties = r#"{"transparent":["minecraft:air"]}"#;
+    ColorTable::load(&colors, properties).unwrap()
+}
+
+#[test]
+fn chunk_cache_invalidates_when_the_color_table_changes() {
+    let world = TempWorld::with_chunks(
+        "cache-table",
+        &[(0, 0, stone_chunk(0, 0, palette_263_strings()))],
+    );
+    let cache = RegionCache::new(world.dir.join("region"));
+    let red = test_table("ff0000");
+    let green = test_table("00ff00");
+
+    let (_, defs) = cache.chunk_resolved(0, 0, &red).unwrap();
+    assert_eq!(defs[0][0].color, 0xff0000);
+
+    // Same cache, different table: the resolved colors must be recomputed.
+    let (_, defs) = cache.chunk_resolved(0, 0, &green).unwrap();
+    assert_eq!(defs[0][0].color, 0x00ff00);
 }

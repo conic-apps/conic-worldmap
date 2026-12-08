@@ -291,6 +291,24 @@ impl Section {
     }
 }
 
+/// A block reference independent of the era's section storage.
+#[derive(Debug, Clone, Copy)]
+pub enum BlockRef<'a> {
+    /// 1.13+: palette index and the decoded palette entry.
+    Palette(usize, &'a BlockState),
+    /// 1.9-1.12: `(block_id << 4) | data`.
+    Legacy(u16),
+}
+
+/// A biome reference independent of where the chunk stores biomes.
+#[derive(Debug, Clone, Copy)]
+pub enum BiomeRef<'a> {
+    /// 1.18+: namespaced biome palette entry.
+    Palette(&'a str),
+    /// 1.9-1.17: numeric biome id.
+    LegacyId(u8),
+}
+
 /// A parsed chunk, ready for rendering.
 #[derive(Debug, Clone)]
 pub struct Chunk {
@@ -385,6 +403,52 @@ impl Chunk {
     /// Height (in blocks) of the top of the topmost section.
     pub fn top_y(&self) -> i32 {
         self.y_min * 16 + self.sections.len() as i32 * 16
+    }
+
+    /// Whether a section can contribute any blocks. Empty sections are
+    /// skipped by the renderer regardless of the storage era.
+    pub fn section_has_content(&self, section: &Section) -> bool {
+        !section.block_palette.is_empty() || !section.blocks.is_empty()
+    }
+
+    /// Resolves a block position to its storage reference. This is the single
+    /// place that knows how the era stores blocks; the renderer only matches
+    /// on the returned reference.
+    pub fn block_ref<'a>(
+        &self,
+        section: &'a Section,
+        x: usize,
+        y: usize,
+        z: usize,
+    ) -> Option<BlockRef<'a>> {
+        if let Some(key) = section.legacy_block_id(x, y, z) {
+            return Some(BlockRef::Legacy(key));
+        }
+        let index = section.block_palette_index(x, y, z)?;
+        let state = section.block_palette.get(index)?;
+        Some(BlockRef::Palette(index, state))
+    }
+
+    /// Resolves the biome at a local block position (`y_abs` is the absolute
+    /// block height, needed for the 1.15-1.17 4x4x4 biome grid).
+    pub fn biome_ref<'a>(
+        &self,
+        section: &'a Section,
+        x: usize,
+        y: usize,
+        z: usize,
+        y_abs: i32,
+    ) -> Option<BiomeRef<'a>> {
+        if !section.biome_palette.is_empty() {
+            let index = section.biome_palette_index(x, y, z)?;
+            return section
+                .biome_palette
+                .get(index)
+                .map(|name| BiomeRef::Palette(name.as_str()));
+        }
+        self.legacy_biomes
+            .as_ref()
+            .map(|biomes| BiomeRef::LegacyId(biomes.biome_id(x, z, y_abs)))
     }
 }
 

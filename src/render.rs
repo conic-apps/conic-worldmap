@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::chunk::{BlockState, Chunk, ChunkFormat, Section};
+use crate::chunk::{BiomeRef, BlockRef, BlockState, Chunk, Section};
 use crate::color::{apply_tint, BiomeDef, BlockDef, ColorTable, TintKind, UNKNOWN_BIOME};
 use crate::error::WorldError;
 use crate::RegionCache;
@@ -154,9 +154,6 @@ pub fn render(
 /// Palette entries are tiny (one per distinct block state in the chunk), so
 /// this is a cheap pass compared to the per-pixel work.
 fn note_unknown_blocks(chunk: &Chunk, table: &ColorTable, out: &mut BTreeSet<String>) {
-    if chunk.format == ChunkFormat::Legacy {
-        return;
-    }
     for section in &chunk.sections {
         for state in &section.block_palette {
             if state.name.is_empty() {
@@ -231,11 +228,7 @@ fn scan_column(
 ) {
     let mut water_depth = false;
     'sections: for (si, section) in chunk.sections.iter().enumerate().rev() {
-        if chunk.format == ChunkFormat::Legacy {
-            if section.blocks.is_empty() {
-                continue;
-            }
-        } else if section.block_palette.is_empty() {
+        if !chunk.section_has_content(section) {
             continue;
         }
         let section_defs = &defs[si];
@@ -284,7 +277,7 @@ fn scan_column(
 /// the palette entry (for waterlogged detection) where available.
 #[allow(clippy::too_many_arguments)]
 fn block_at<'a>(
-    chunk: &Chunk,
+    chunk: &'a Chunk,
     section_defs: &[BlockDef],
     section: &'a Section,
     table: &ColorTable,
@@ -292,13 +285,9 @@ fn block_at<'a>(
     cy: usize,
     bz: usize,
 ) -> Option<(BlockDef, Option<&'a BlockState>)> {
-    if chunk.format == ChunkFormat::Legacy {
-        let key = section.legacy_block_id(bx, cy, bz)?;
-        Some((table.resolve_legacy_block(key), None))
-    } else {
-        let idx = section.block_palette_index(bx, cy, bz)?;
-        let block = *section_defs.get(idx)?;
-        Some((block, section.block_palette.get(idx)))
+    match chunk.block_ref(section, bx, cy, bz)? {
+        BlockRef::Palette(index, state) => Some((*section_defs.get(index)?, Some(state))),
+        BlockRef::Legacy(key) => Some((table.resolve_legacy_block(key), None)),
     }
 }
 
@@ -313,19 +302,10 @@ fn biome_def(
     bz: usize,
     height: i32,
 ) -> BiomeDef {
-    match chunk.format {
-        ChunkFormat::Modern => match section.biome_palette_index(bx, cy, bz) {
-            Some(i) => table.biome(table.resolve_biome(&section.biome_palette[i])),
-            None => table.biome(UNKNOWN_BIOME),
-        },
-        _ => {
-            let id = chunk
-                .legacy_biomes
-                .as_ref()
-                .map(|biomes| biomes.biome_id(bx, bz, height))
-                .unwrap_or(0);
-            table.legacy_biome(id)
-        }
+    match chunk.biome_ref(section, bx, cy, bz, height) {
+        Some(BiomeRef::Palette(name)) => table.biome(table.resolve_biome(name)),
+        Some(BiomeRef::LegacyId(id)) => table.legacy_biome(id),
+        None => table.biome(UNKNOWN_BIOME),
     }
 }
 
