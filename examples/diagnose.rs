@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use conic_worldmap::{Chunk, RegionCache, WorldMap};
+use conic_worldmap::{Chunk, ChunkFormat, RegionCache, WorldMap};
 
 type BlockStats = (usize, HashMap<String, usize>, Vec<(String, i32, i32, i32)>);
 
@@ -104,11 +104,13 @@ fn main() {
     let world = WorldMap::open(&world_dir).expect("failed to open world");
     let rd = region_dir(&world);
     println!(
-        "world {} (dv {}), region dir {}",
+        "world {} (dv {}), mapping {}, region dir {}",
         world_dir,
         world.level().data_version,
+        world.color_mapping_version(),
         rd.display()
     );
+    let table = world.color_table();
     let cache = RegionCache::new(&rd);
     let ccx = cx >> 4;
     let ccz = cz >> 4;
@@ -129,12 +131,34 @@ fn main() {
                 .map(|(k, v)| format!("{k}x{v}"))
                 .collect::<Vec<_>>()
                 .join(", ");
+            // Names the active color table cannot resolve render white; those
+            // are the ones worth investigating on an unknown/new version.
+            let unknown: Vec<&str> = if chunk.format == ChunkFormat::Legacy {
+                Vec::new()
+            } else {
+                names
+                    .keys()
+                    .map(String::as_str)
+                    .filter(|name| !table.is_known(name))
+                    .collect()
+            };
+            let unparsed = chunk
+                .sections
+                .iter()
+                .flat_map(|section| section.block_palette.iter())
+                .any(|state| state.name.is_empty());
             println!(
-                "chunk ({x},{z}) fmt={:?} ymin={} sections={} nonair={} blocks=[{}]",
+                "chunk ({x},{z}) fmt={:?} ymin={} sections={} nonair={} unknown=[{}]{} blocks=[{}]",
                 chunk.format,
                 chunk.y_min,
                 chunk.sections.len(),
                 non_air,
+                unknown.join(", "),
+                if unparsed {
+                    " unparsed-palette-entry"
+                } else {
+                    ""
+                },
                 top_str
             );
             for (name, bx, by, bz) in &positions {

@@ -6,6 +6,8 @@
 //! non-transparent block, resolves its block + biome color, tracks the water
 //! surface, and finally blends/shades the full buffer.
 
+use std::collections::BTreeSet;
+
 use crate::chunk::{BlockState, Chunk, ChunkFormat, Section};
 use crate::color::{apply_tint, BiomeDef, BlockDef, ColorTable, TintKind, UNKNOWN_BIOME};
 use crate::error::WorldError;
@@ -59,7 +61,16 @@ pub struct RenderResult {
     pub pixels: Vec<u8>,
     pub width: usize,
     pub height: usize,
+    /// Block names in the rendered area that the active color table cannot
+    /// resolve, sorted and deduplicated. They render as white; an empty name
+    /// is reported as `"<unparsed palette entry>"` and means the chunk palette
+    /// used an encoding this build does not understand.
+    pub unknown_blocks: Vec<String>,
 }
+
+/// Marker used in [`RenderResult::unknown_blocks`] for palette entries whose
+/// block id could not be decoded at all.
+pub const UNPARSED_PALETTE_ENTRY: &str = "<unparsed palette entry>";
 
 /// Renders the world into an RGBA buffer.
 ///
@@ -84,6 +95,7 @@ pub fn render(
     let mut floor = vec![0u32; w * h];
     let mut terrain_h = vec![0i32; w * h];
     let mut water_h = vec![0i32; w * h];
+    let mut unknown_blocks = BTreeSet::new();
 
     let min_cx = min_x >> 4;
     let min_cz = min_z >> 4;
@@ -98,6 +110,7 @@ pub fn render(
             if chunk.sections.is_empty() {
                 continue;
             }
+            note_unknown_blocks(&chunk, table, &mut unknown_blocks);
             draw_chunk(
                 &chunk,
                 &defs,
@@ -133,7 +146,26 @@ pub fn render(
         pixels,
         width: w,
         height: h,
+        unknown_blocks: unknown_blocks.into_iter().collect(),
     })
+}
+
+/// Collects the palette names of a chunk that the color table cannot resolve.
+/// Palette entries are tiny (one per distinct block state in the chunk), so
+/// this is a cheap pass compared to the per-pixel work.
+fn note_unknown_blocks(chunk: &Chunk, table: &ColorTable, out: &mut BTreeSet<String>) {
+    if chunk.format == ChunkFormat::Legacy {
+        return;
+    }
+    for section in &chunk.sections {
+        for state in &section.block_palette {
+            if state.name.is_empty() {
+                out.insert(UNPARSED_PALETTE_ENTRY.to_string());
+            } else if !table.is_known(&state.name) {
+                out.insert(state.name.clone());
+            }
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]

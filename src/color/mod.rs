@@ -11,7 +11,7 @@
 
 mod base64;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 
@@ -117,6 +117,10 @@ pub struct ColorTable {
     foliage: Vec<String>,
     /// Biome name -> tints, kept sorted so indices are stable & deterministic.
     biomes: Vec<(String, BiomeDef)>,
+    /// Every block name the table can render without falling back to white:
+    /// the color-map keys plus the runtime-only names from
+    /// `color_properties.json` (air, water, leaves, ...).
+    known: HashSet<String>,
     /// Tints keyed by numeric biome id (Minecraft 1.9-1.17 used integer biome
     /// ids instead of namespaced names). Indexed by biome id, `None` = no tint
     /// data for that id.
@@ -214,6 +218,7 @@ impl ColorTable {
             water: Vec::new(),
             foliage: Vec::new(),
             biomes: Vec::new(),
+            known: HashSet::new(),
             legacy_biomes: Some(legacy_biomes),
             legacy_blocks: Some(legacy_blocks),
         })
@@ -247,16 +252,38 @@ impl ColorTable {
             ));
         }
 
+        let transparent = parse_string_list(properties.get("transparent"));
+        let water = parse_string_list(properties.get("water"));
+        let foliage = parse_string_list(properties.get("foliage"));
+
+        // Air and a few special blocks have no entry in the color map; they
+        // are described entirely by `color_properties.json` and must not be
+        // reported as unknown.
+        let mut known: HashSet<String> = blocks.keys().cloned().collect();
+        known.extend(transparent.iter().cloned());
+        known.extend(water.iter().cloned());
+        known.extend(foliage.iter().cloned());
+
         Ok(ColorTable {
             blocks,
             state_maps,
-            transparent: parse_string_list(properties.get("transparent")),
-            water: parse_string_list(properties.get("water")),
-            foliage: parse_string_list(properties.get("foliage")),
+            transparent,
+            water,
+            foliage,
             biomes,
+            known,
             legacy_biomes,
             legacy_blocks: None,
         })
+    }
+
+    /// Whether the table can color a block without falling back to white.
+    ///
+    /// Unknown blocks are what [`crate::RenderResult::unknown_blocks`] reports:
+    /// blocks added after the embedded table for the world's version, or a
+    /// palette encoding this build does not understand (an empty name).
+    pub fn is_known(&self, name: &str) -> bool {
+        !name.is_empty() && self.known.contains(name)
     }
 
     /// Resolves a block (name + optional properties) into a render block.

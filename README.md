@@ -38,6 +38,9 @@ from MCA Selector.
   - 1.13–1.17 `Palette`/`BlockStates` sections,
   - 1.18+ root-level `block_states`/`biomes` sections,
   plus bit-packed long arrays and gzip/zlib/uncompressed/LZ4 compression.
+  Palette entries are decoded by shape, not by version: `{Name, Properties}`
+  (1.13–26.2), `{id, properties}` and the 26.3 default-state shorthands
+  `"id"` / `{"": id}` all go through one code path.
 - **Biome-based coloring** — per-version color tables (block state colors,
   property-based state masks, and grass/foliage/water/dry-foliage biome
   tints) with vanilla `(base * tint) >> 8` tinting. Covers the 1.9–1.12
@@ -52,7 +55,11 @@ from MCA Selector.
   regions) to keep repeated renders cheap.
 - **Version detection** — the color table is selected automatically from the
   world's DataVersion (< 1451 pre-flattening CSV, 1451–2833 legacy JSON,
-  2834+ modern JSON).
+  2834+ modern JSON). All mappings live in one ordered table in `src/lib.rs`;
+  a world newer than the newest mapping falls back to it.
+- **Unknown-block reporting** — `RenderResult::unknown_blocks` lists block
+  names the active color table cannot resolve (they render white), so callers
+  can warn instead of silently showing a white map.
 
 ## Usage
 
@@ -96,11 +103,15 @@ Key API:
 - `WorldMap::available_dimensions()` — namespaced ids of renderable dimensions
 - `WorldMap::spawn()` — world spawn as `(x, z)`
 - `WorldMap::render(&RenderRequest, &RenderOptions) -> RenderResult`
+- `WorldMap::color_mapping_version()` — Minecraft version label of the color
+  mapping selected for the world (e.g. `"26.3"`)
+- `WorldMap::color_table()` — the active `ColorTable` (e.g.
+  `color_table.is_known("minecraft:stone")`)
 - `RenderRequest::new(center_x, center_z, width, height)`
 - `RenderOptions { water, shading, altitude_shading }` (all default to `true`)
 
-`WorldMap::render` takes `&mut self` because rendering mutates the internal
-chunk cache.
+`WorldMap::render` takes `&self`: the internal chunk cache is synchronized, so
+several renders (e.g. map tiles) can run concurrently on one world.
 
 ## Output Format
 
@@ -110,6 +121,10 @@ chunk cache.
 - `RenderResult.pixels` is **raw RGBA bytes** in row-major order (`width *
   height * 4`). Empty air renders as `(0, 0, 0, 0)` (transparent); rendered
   terrain is fully opaque.
+- `RenderResult.unknown_blocks` is the sorted, deduplicated list of block
+  names in the rendered area that the active color table does not know. They
+  render white; an empty name is reported as `<unparsed palette entry>` and
+  means the chunk used a palette encoding this build does not understand.
 - The library returns pixel data only. Encode it as PNG/WebP yourself (see the
   `render` example, which uses the `image` crate), and implement zoom/pan in
   the caller by issuing new render requests. The library does not downsample,
@@ -151,7 +166,8 @@ The crate is split into small, single-purpose modules:
   format (`block_states`/`biomes`, palettes + packed long arrays) and the
   pre-flattening formats: 1.9–1.12 `Blocks`/`Data` sections and 1.13–1.17
   `Palette`/`BlockStates` sections, plus the chunk-level `LegacyBiomes`
-  (per-column for 1.9–1.14, per-4×4×4-cell for 1.15–1.17).
+  (per-column for 1.9–1.14, per-4×4×4-cell for 1.15–1.17). Palette entries are
+  decoded by shape with key aliases, so 1.13–26.3 encodings share one path.
 - **`level`** — `level.dat` parsing into `LevelInfo` (DataVersion, spawn,
   name, game type, version), handling both the legacy `SpawnX`/`SpawnZ` and
   the 26.x `spawn.pos` format.
@@ -179,11 +195,15 @@ Color mapping data is embedded at compile time in `src/mapping/`:
 
 ## Supported Versions
 
-- **Chunk parsing:** Minecraft 1.9 through 26.x, detected structurally:
+- **Chunk parsing:** Minecraft 1.9 through 26.3, detected structurally:
   - 1.9–1.12 — `Level.Sections` with `Blocks`/`Data` byte arrays,
   - 1.13–1.17 — `Level.Sections` with `Palette`/`BlockStates`,
-  - 1.18+ — root-level `block_states`/`biomes` compounds (the format that is
-    still current through 26.x).
+  - 1.18–26.2 — root-level `block_states`/`biomes` with `{Name, Properties}`
+    palette entries,
+  - 26.3 — same layout, but palette entries are `{id, properties}`, and a
+    block in its default state is stored as a bare id string (or `{"": id}`
+    in a mixed-state palette). The packed `data` long arrays and biomes are
+    unchanged.
 - **Color tables**, keyed by minimum DataVersion:
   - `< 1451` (1.9–1.12) — the pre-flattening block-id + biome CSVs,
   - `1451–2833` (1.13–1.17) — JSON with integer biome-id tints,
@@ -194,6 +214,10 @@ Color mapping data is embedded at compile time in `src/mapping/`:
   `<world>/dimensions/<namespace>/<name>/region`.
 - **Dimensions:** any dimension with a region directory. Legacy worlds only
   have an overworld; opening any other dimension on a legacy world fails.
+
+See [`docs/version-support.md`](docs/version-support.md) for how chunk
+encodings, world layouts and color mappings are decoupled, and the checklist
+for adding a new Minecraft version.
 
 ## Preview
 
@@ -215,7 +239,13 @@ A 1024×1024 render of a test world, produced by conic-worldmap:
 - **No entity, light, cave, slime-chunk or structure rendering.**
 - **Blocks absent from the color table render white** (modern) or **black**
   (pre-flattening), e.g. blocks added after the embedded table for the
-  world's version.
+  world's version. They are listed in `RenderResult::unknown_blocks`; render
+  a world from an unknown/newer version and check that list before trusting
+  the preview.
+- **26.3 default-state shorthands carry no properties.** Blocks with
+  state-level colors (112 of them, e.g. beds/candles/crops) therefore use the
+  mapping's `default` color when the state is omitted. Exact per-state parity
+  would need an embedded per-version default-state table.
 - **Water handling is a top-down approximation** (waterlogged blocks, depth
   blending and surface shading as in MCA Selector's `shade` pass), not a
   faithful volumetric water model.
