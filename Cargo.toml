@@ -1,6 +1,6 @@
 [package]
 name = "conic-worldmap"
-version = "0.2"
+version = "0.2.0"
 edition = "2021"
 description = "A lightweight Minecraft world map renderer: world -> chunk/region data -> top-down map -> RGBA bitmap"
 license = "MIT"
