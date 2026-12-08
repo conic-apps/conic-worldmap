@@ -1,0 +1,911 @@
+{
+  "biome_keys": "names",
+  "biomes": {
+    "added": {
+      "minecraft:pale_garden": [
+        "778272",
+        "878d76",
+        "76889d",
+        "a0a69c"
+      ]
+    },
+    "changed": {
+      "minecraft:badlands": [
+        "90814d",
+        "9e814d",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:bamboo_jungle": [
+        "59c93c",
+        "30bb0b",
+        "3f76e4",
+        "a36346"
+      ],
+      "minecraft:basalt_deltas": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:beach": [
+        "91bd59",
+        "77ab2f",
+        "3f76e4",
+        "a37546"
+      ],
+      "minecraft:birch_forest": [
+        "88bb67",
+        "6ba941",
+        "3f76e4",
+        "a37246"
+      ],
+      "minecraft:cherry_grove": [
+        "b6db61",
+        "b6db61",
+        "5db7ef",
+        "a17148"
+      ],
+      "minecraft:cold_ocean": [
+        "8eb971",
+        "71a74d",
+        "3d57d6",
+        "a17448"
+      ],
+      "minecraft:crimson_forest": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:dark_forest": [
+        "79c05a",
+        "59ae30",
+        "3f76e4",
+        "7b5334"
+      ],
+      "minecraft:deep_cold_ocean": [
+        "8eb971",
+        "71a74d",
+        "3d57d6",
+        "a17448"
+      ],
+      "minecraft:deep_dark": [
+        "91bd59",
+        "77ab2f",
+        "3f76e4",
+        "a37546"
+      ],
+      "minecraft:deep_frozen_ocean": [
+        "8eb971",
+        "71a74d",
+        "3938c9",
+        "a17448"
+      ],
+      "minecraft:deep_lukewarm_ocean": [
+        "8eb971",
+        "71a74d",
+        "45adf2",
+        "a17448"
+      ],
+      "minecraft:deep_ocean": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:desert": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:dripstone_caves": [
+        "91bd59",
+        "77ab2f",
+        "3f76e4",
+        "a37546"
+      ],
+      "minecraft:end_barrens": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:end_highlands": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:end_midlands": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:eroded_badlands": [
+        "90814d",
+        "9e814d",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:flower_forest": [
+        "79c05a",
+        "59ae30",
+        "3f76e4",
+        "a36d46"
+      ],
+      "minecraft:forest": [
+        "79c05a",
+        "59ae30",
+        "3f76e4",
+        "a36d46"
+      ],
+      "minecraft:frozen_ocean": [
+        "80b497",
+        "60a17b",
+        "3938c9",
+        "8f7a5a"
+      ],
+      "minecraft:frozen_peaks": [
+        "80b497",
+        "60a17b",
+        "3f76e4",
+        "8f7a5a"
+      ],
+      "minecraft:frozen_river": [
+        "80b497",
+        "60a17b",
+        "3938c9",
+        "8f7a5a"
+      ],
+      "minecraft:grove": [
+        "80b497",
+        "60a17b",
+        "3f76e4",
+        "8f7a5a"
+      ],
+      "minecraft:ice_spikes": [
+        "80b497",
+        "60a17b",
+        "3f76e4",
+        "8f7a5a"
+      ],
+      "minecraft:jagged_peaks": [
+        "80b497",
+        "60a17b",
+        "3f76e4",
+        "8f7a5a"
+      ],
+      "minecraft:jungle": [
+        "59c93c",
+        "30bb0b",
+        "3f76e4",
+        "a36346"
+      ],
+      "minecraft:lukewarm_ocean": [
+        "8eb971",
+        "71a74d",
+        "45adf2",
+        "a17448"
+      ],
+      "minecraft:lush_caves": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:mangrove_swamp": [
+        "6ac44e",
+        "8db127",
+        "3a7a6a",
+        "7b5334"
+      ],
+      "minecraft:meadow": [
+        "83bb6d",
+        "64a948",
+        "0e4ecf",
+        "a17148"
+      ],
+      "minecraft:mushroom_fields": [
+        "55c93f",
+        "2bbb0f",
+        "3f76e4",
+        "a36246"
+      ],
+      "minecraft:nether_wastes": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:ocean": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:old_growth_birch_forest": [
+        "88bb67",
+        "6ba941",
+        "3f76e4",
+        "a37246"
+      ],
+      "minecraft:old_growth_pine_taiga": [
+        "86b87f",
+        "68a55f",
+        "3f76e4",
+        "9c754d"
+      ],
+      "minecraft:old_growth_spruce_taiga": [
+        "86b783",
+        "68a464",
+        "3f76e4",
+        "9a764f"
+      ],
+      "minecraft:plains": [
+        "91bd59",
+        "77ab2f",
+        "3f76e4",
+        "a37546"
+      ],
+      "minecraft:river": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:savanna": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:savanna_plateau": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:small_end_islands": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:snowy_beach": [
+        "83b593",
+        "64a278",
+        "3d57d6",
+        "917958"
+      ],
+      "minecraft:snowy_plains": [
+        "80b497",
+        "60a17b",
+        "3f76e4",
+        "8f7a5a"
+      ],
+      "minecraft:snowy_slopes": [
+        "80b497",
+        "60a17b",
+        "3f76e4",
+        "8f7a5a"
+      ],
+      "minecraft:snowy_taiga": [
+        "80b497",
+        "60a17b",
+        "3d57d6",
+        "8f7a5a"
+      ],
+      "minecraft:soul_sand_valley": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:sparse_jungle": [
+        "64c73f",
+        "3eb80f",
+        "3f76e4",
+        "a36646"
+      ],
+      "minecraft:stony_peaks": [
+        "9abe4b",
+        "82ac1e",
+        "3f76e4",
+        "a37946"
+      ],
+      "minecraft:stony_shore": [
+        "8ab689",
+        "6da36b",
+        "3f76e4",
+        "967753"
+      ],
+      "minecraft:sunflower_plains": [
+        "91bd59",
+        "77ab2f",
+        "3f76e4",
+        "a37546"
+      ],
+      "minecraft:swamp": [
+        "6ac44e",
+        "6a7039",
+        "617b64",
+        "7b5334"
+      ],
+      "minecraft:taiga": [
+        "86b783",
+        "68a464",
+        "3f76e4",
+        "9a764f"
+      ],
+      "minecraft:the_end": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:the_void": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        "a17448"
+      ],
+      "minecraft:warm_ocean": [
+        "8eb971",
+        "71a74d",
+        "43d5ee",
+        "a17448"
+      ],
+      "minecraft:warped_forest": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:windswept_forest": [
+        "8ab689",
+        "6da36b",
+        "3f76e4",
+        "967753"
+      ],
+      "minecraft:windswept_gravelly_hills": [
+        "8ab689",
+        "6da36b",
+        "3f76e4",
+        "967753"
+      ],
+      "minecraft:windswept_hills": [
+        "8ab689",
+        "6da36b",
+        "3f76e4",
+        "967753"
+      ],
+      "minecraft:windswept_savanna": [
+        "bfb755",
+        "aea42a",
+        "3f76e4",
+        "a38046"
+      ],
+      "minecraft:wooded_badlands": [
+        "90814d",
+        "9e814d",
+        "3f76e4",
+        "a38046"
+      ]
+    },
+    "removed": []
+  },
+  "blocks": {
+    "added": {
+      "minecraft:bush": {
+        "color": "777877",
+        "tint": "grass"
+      },
+      "minecraft:cactus_flower": {
+        "color": "d17887",
+        "tint": "none"
+      },
+      "minecraft:chiseled_resin_bricks": {
+        "color": "c85418",
+        "tint": "none"
+      },
+      "minecraft:closed_eyeblossom": {
+        "color": "6c6265",
+        "tint": "none"
+      },
+      "minecraft:creaking_heart": {
+        "default": {
+          "color": "65402c",
+          "tint": "none"
+        },
+        "states": {
+          "axis=x,creaking_heart_state=awake": {
+            "color": "99542c",
+            "tint": "none"
+          },
+          "axis=x,creaking_heart_state=dormant": {
+            "color": "65402c",
+            "tint": "none"
+          },
+          "axis=x,creaking_heart_state=uprooted": {
+            "color": "493b36",
+            "tint": "none"
+          },
+          "axis=y,creaking_heart_state=awake": {
+            "color": "99542c",
+            "tint": "none"
+          },
+          "axis=y,creaking_heart_state=dormant": {
+            "color": "65402c",
+            "tint": "none"
+          },
+          "axis=y,creaking_heart_state=uprooted": {
+            "color": "493b36",
+            "tint": "none"
+          },
+          "axis=z,creaking_heart_state=awake": {
+            "color": "99542c",
+            "tint": "none"
+          },
+          "axis=z,creaking_heart_state=dormant": {
+            "color": "65402c",
+            "tint": "none"
+          },
+          "axis=z,creaking_heart_state=uprooted": {
+            "color": "493b36",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:dried_ghast": {
+        "default": {
+          "color": "9f9191",
+          "tint": "none"
+        },
+        "states": {
+          "facing=east,hydration=0,waterlogged=false": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=east,hydration=0,waterlogged=true": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=east,hydration=1,waterlogged=false": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=east,hydration=1,waterlogged=true": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=east,hydration=2,waterlogged=false": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=east,hydration=2,waterlogged=true": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=east,hydration=3,waterlogged=false": {
+            "color": "f1f0f0",
+            "tint": "none"
+          },
+          "facing=east,hydration=3,waterlogged=true": {
+            "color": "f1f0f0",
+            "tint": "none"
+          },
+          "facing=north,hydration=0,waterlogged=false": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=north,hydration=0,waterlogged=true": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=north,hydration=1,waterlogged=false": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=north,hydration=1,waterlogged=true": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=north,hydration=2,waterlogged=false": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=north,hydration=2,waterlogged=true": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=north,hydration=3,waterlogged=false": {
+            "color": "f1f0f0",
+            "tint": "none"
+          },
+          "facing=north,hydration=3,waterlogged=true": {
+            "color": "f1f0f0",
+            "tint": "none"
+          },
+          "facing=south,hydration=0,waterlogged=false": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=south,hydration=0,waterlogged=true": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=south,hydration=1,waterlogged=false": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=south,hydration=1,waterlogged=true": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=south,hydration=2,waterlogged=false": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=south,hydration=2,waterlogged=true": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=south,hydration=3,waterlogged=false": {
+            "color": "f1f0f0",
+            "tint": "none"
+          },
+          "facing=south,hydration=3,waterlogged=true": {
+            "color": "f1f0f0",
+            "tint": "none"
+          },
+          "facing=west,hydration=0,waterlogged=false": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=west,hydration=0,waterlogged=true": {
+            "color": "9f9191",
+            "tint": "none"
+          },
+          "facing=west,hydration=1,waterlogged=false": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=west,hydration=1,waterlogged=true": {
+            "color": "b3a8a8",
+            "tint": "none"
+          },
+          "facing=west,hydration=2,waterlogged=false": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=west,hydration=2,waterlogged=true": {
+            "color": "c7c0c0",
+            "tint": "none"
+          },
+          "facing=west,hydration=3,waterlogged=false": {
+            "color": "f1f0f0",
+            "tint": "none"
+          },
+          "facing=west,hydration=3,waterlogged=true": {
+            "color": "f1f0f0",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:firefly_bush": {
+        "color": "57532b",
+        "tint": "none"
+      },
+      "minecraft:leaf_litter": {
+        "color": "aaaaaa",
+        "tint": "dry_foliage"
+      },
+      "minecraft:open_eyeblossom": {
+        "color": "857c7f",
+        "tint": "none"
+      },
+      "minecraft:pale_hanging_moss": {
+        "default": {
+          "color": "676c65",
+          "tint": "none"
+        },
+        "states": {
+          "tip=false": {
+            "color": "626761",
+            "tint": "none"
+          },
+          "tip=true": {
+            "color": "676c65",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:pale_moss_block": {
+        "color": "6a7068",
+        "tint": "none"
+      },
+      "minecraft:pale_moss_carpet": {
+        "color": "6a7068",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_button": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_door": {
+        "color": "d8d0ce",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_fence": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_fence_gate": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_hanging_sign": {
+        "color": "f5eeec",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_leaves": {
+        "color": "747972",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_log": {
+        "color": "c6bdbb",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_planks": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_pressure_plate": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_sapling": {
+        "color": "6d6963",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_sign": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_slab": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_stairs": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_trapdoor": {
+        "color": "e5dcda",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_wall_hanging_sign": {
+        "color": "f5eeec",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_wall_sign": {
+        "color": "e3d9d8",
+        "tint": "none"
+      },
+      "minecraft:pale_oak_wood": {
+        "color": "574d4b",
+        "tint": "none"
+      },
+      "minecraft:potted_closed_eyeblossom": {
+        "color": "7c4435",
+        "tint": "none"
+      },
+      "minecraft:potted_open_eyeblossom": {
+        "color": "7c4435",
+        "tint": "none"
+      },
+      "minecraft:potted_pale_oak_sapling": {
+        "color": "7c4435",
+        "tint": "none"
+      },
+      "minecraft:resin_block": {
+        "color": "d96319",
+        "tint": "none"
+      },
+      "minecraft:resin_brick_slab": {
+        "color": "cd5818",
+        "tint": "none"
+      },
+      "minecraft:resin_brick_stairs": {
+        "color": "cd5818",
+        "tint": "none"
+      },
+      "minecraft:resin_brick_wall": {
+        "color": "cd5818",
+        "tint": "none"
+      },
+      "minecraft:resin_bricks": {
+        "color": "cd5818",
+        "tint": "none"
+      },
+      "minecraft:resin_clump": {
+        "color": "df6f1b",
+        "tint": "none"
+      },
+      "minecraft:short_dry_grass": {
+        "color": "bb9e6c",
+        "tint": "none"
+      },
+      "minecraft:stripped_pale_oak_log": {
+        "color": "ebe2e1",
+        "tint": "none"
+      },
+      "minecraft:stripped_pale_oak_wood": {
+        "color": "f5eeec",
+        "tint": "none"
+      },
+      "minecraft:tall_dry_grass": {
+        "color": "c4ab7a",
+        "tint": "none"
+      },
+      "minecraft:test_block": {
+        "default": {
+          "color": "7d70aa",
+          "tint": "none"
+        },
+        "states": {
+          "mode=accept": {
+            "color": "83bf75",
+            "tint": "none"
+          },
+          "mode=fail": {
+            "color": "7d70aa",
+            "tint": "none"
+          },
+          "mode=log": {
+            "color": "8fafd5",
+            "tint": "none"
+          },
+          "mode=start": {
+            "color": "be9e78",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:test_instance_block": {
+        "color": "7f7877",
+        "tint": "none"
+      },
+      "minecraft:wildflowers": {
+        "color": "edd575",
+        "tint": "none"
+      }
+    },
+    "changed": {
+      "minecraft:chiseled_nether_bricks": {
+        "color": "2d161b",
+        "tint": "none"
+      },
+      "minecraft:redstone_torch": {
+        "default": {
+          "color": "b63b2c",
+          "tint": "none"
+        },
+        "states": {
+          "lit=false": {
+            "color": "65452b",
+            "tint": "none"
+          },
+          "lit=true": {
+            "color": "b63b2c",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:redstone_wall_torch": {
+        "default": {
+          "color": "b63b2c",
+          "tint": "none"
+        },
+        "states": {
+          "facing=east,lit=false": {
+            "color": "65452b",
+            "tint": "none"
+          },
+          "facing=east,lit=true": {
+            "color": "b63b2c",
+            "tint": "none"
+          },
+          "facing=north,lit=false": {
+            "color": "65452b",
+            "tint": "none"
+          },
+          "facing=north,lit=true": {
+            "color": "b63b2c",
+            "tint": "none"
+          },
+          "facing=south,lit=false": {
+            "color": "65452b",
+            "tint": "none"
+          },
+          "facing=south,lit=true": {
+            "color": "b63b2c",
+            "tint": "none"
+          },
+          "facing=west,lit=false": {
+            "color": "65452b",
+            "tint": "none"
+          },
+          "facing=west,lit=true": {
+            "color": "b63b2c",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:trial_spawner": {
+        "default": {
+          "color": "385262",
+          "tint": "none"
+        },
+        "states": {
+          "ominous=false,trial_spawner_state=active": {
+            "color": "3e505c",
+            "tint": "none"
+          },
+          "ominous=false,trial_spawner_state=cooldown": {
+            "color": "385262",
+            "tint": "none"
+          },
+          "ominous=false,trial_spawner_state=ejecting_reward": {
+            "color": "2e343d",
+            "tint": "none"
+          },
+          "ominous=false,trial_spawner_state=inactive": {
+            "color": "385262",
+            "tint": "none"
+          },
+          "ominous=false,trial_spawner_state=waiting_for_players": {
+            "color": "3e505c",
+            "tint": "none"
+          },
+          "ominous=false,trial_spawner_state=waiting_for_reward_ejection": {
+            "color": "3e505c",
+            "tint": "none"
+          },
+          "ominous=true,trial_spawner_state=active": {
+            "color": "315364",
+            "tint": "none"
+          },
+          "ominous=true,trial_spawner_state=cooldown": {
+            "color": "314a5a",
+            "tint": "none"
+          },
+          "ominous=true,trial_spawner_state=ejecting_reward": {
+            "color": "213745",
+            "tint": "none"
+          },
+          "ominous=true,trial_spawner_state=inactive": {
+            "color": "314a5a",
+            "tint": "none"
+          },
+          "ominous=true,trial_spawner_state=waiting_for_players": {
+            "color": "315364",
+            "tint": "none"
+          },
+          "ominous=true,trial_spawner_state=waiting_for_reward_ejection": {
+            "color": "315364",
+            "tint": "none"
+          }
+        }
+      }
+    },
+    "removed": [
+      "minecraft:grass"
+    ]
+  },
+  "label": "1.21",
+  "min_data_version": 3940
+}

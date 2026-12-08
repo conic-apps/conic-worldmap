@@ -82,8 +82,8 @@ impl WorldMap {
 
     /// The Minecraft version label of the color mapping chosen for this
     /// world, e.g. `"26.3"` (see [`WorldMap::color_mapping_min_data_version`]).
-    pub fn color_mapping_version(&self) -> &'static str {
-        self.mapping.version
+    pub fn color_mapping_version(&self) -> &str {
+        &self.mapping.version
     }
 
     /// The lowest DataVersion the selected color mapping covers. A world saved
@@ -95,7 +95,7 @@ impl WorldMap {
 
     /// The active color mapping table.
     pub fn color_table(&self) -> &ColorTable {
-        &self.mapping.table
+        self.mapping.table.as_ref()
     }
 
     /// World metadata from level.dat.
@@ -163,7 +163,7 @@ impl WorldMap {
         request: &RenderRequest,
         options: &RenderOptions,
     ) -> Result<RenderResult, WorldError> {
-        render::render(&self.cache, &self.mapping.table, request, options)
+        render::render(&self.cache, self.mapping.table.as_ref(), request, options)
     }
 }
 

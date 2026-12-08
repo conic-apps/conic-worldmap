@@ -100,8 +100,6 @@ impl BiomeDef {
 pub struct ColorTable {
     /// Block name -> per-state color definitions.
     pub(crate) blocks: HashMap<String, StateColors>,
-    /// property -> value -> bit index, used to encode per-state colors.
-    pub(crate) state_maps: HashMap<String, HashMap<String, u16>>,
     /// Transparent block names (runtime sets from color_properties.json).
     pub(crate) transparent: Vec<String>,
     pub(crate) water: Vec<String>,
@@ -128,8 +126,14 @@ pub(crate) enum StateColors {
     /// A single color for all states of the block.
     Single(BlockDef),
     /// Per-property-state colors plus a fallback default.
+    ///
+    /// `keys` are the property names that participate in the state colors,
+    /// sorted. A chunk's properties are filtered to them before matching, so
+    /// properties that do not affect the rendered texture (for example
+    /// `occupied` on beds) do not prevent a match.
     Multi {
-        states: HashMap<Vec<u16>, BlockDef>,
+        keys: Vec<String>,
+        states: HashMap<String, BlockDef>,
         default: BlockDef,
     },
 }
@@ -160,12 +164,13 @@ impl ColorTable {
     pub fn resolve_block(&self, name: &str, properties: &[(&str, &str)]) -> BlockDef {
         let def = match self.blocks.get(name) {
             Some(StateColors::Single(def)) => Some(*def),
-            Some(StateColors::Multi { states, default }) => {
-                let bits = state_bits(properties, &self.state_maps);
-                match states.get(&bits) {
-                    Some(def) => Some(*def),
-                    None => Some(*default),
-                }
+            Some(StateColors::Multi {
+                keys,
+                states,
+                default,
+            }) => {
+                let when = canonical_when(properties, keys);
+                states.get(&when).copied().or(Some(*default))
             }
             None => None,
         };
@@ -232,21 +237,20 @@ impl ColorTable {
     }
 }
 
-/// Encodes a block's property list into the bit set used by per-state colors.
-fn state_bits(
-    properties: &[(&str, &str)],
-    state_maps: &HashMap<String, HashMap<String, u16>>,
-) -> Vec<u16> {
-    let mut bits: Vec<u16> = Vec::new();
-    for (key, value) in properties {
-        if let Some(values) = state_maps.get(*key) {
-            if let Some(bit) = values.get(*value) {
-                bits.push(*bit);
-            }
-        }
+/// Canonical key for a block state: only the properties that participate in
+/// the color table's state entries, sorted by name and rendered as
+/// `a=1,b=2`.
+fn canonical_when(properties: &[(&str, &str)], keys: &[String]) -> String {
+    if keys.is_empty() {
+        return String::new();
     }
-    bits.sort_unstable();
-    bits
+    let mut parts: Vec<String> = properties
+        .iter()
+        .filter(|(key, _)| keys.binary_search_by(|k| k.as_str().cmp(key)).is_ok())
+        .map(|(key, value)| format!("{key}={value}"))
+        .collect();
+    parts.sort_unstable();
+    parts.join(",")
 }
 
 #[cfg(test)]

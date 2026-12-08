@@ -9,7 +9,7 @@
 
 mod base64;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use serde_json::Value;
 
@@ -21,13 +21,6 @@ const PROP_GRASS_TINT: u64 = 0x02;
 const PROP_FOLIAGE_TINT: u64 = 0x04;
 const PROP_WATER: u64 = 0x08;
 const PROP_DRY_FOLIAGE_TINT: u64 = 0x80;
-
-// Pre-flattening (1.9-1.12) block ids that receive a biome tint, from MCA
-// Selector's ColorMapping_15w32a.
-const LEGACY_GRASS_IDS: &[u16] = &[2, 31, 104, 105, 175];
-const LEGACY_FOLIAGE_IDS: &[u16] = &[18, 106, 161];
-const LEGACY_WATER_IDS: &[u16] = &[8, 9];
-const LEGACY_TRANSPARENT_IDS: &[u16] = &[0, 166, 217];
 
 impl ColorTable {
     /// Loads the color table from the raw JSON contents (1.18+, namespaced
@@ -42,65 +35,6 @@ impl ColorTable {
         Self::load_json(colors_json, properties_json, true)
     }
 
-    /// Loads the pre-flattening block/biome CSVs (Minecraft 1.9-1.12).
-    pub fn load_pre_flattening(
-        colors_csv: &str,
-        biome_csv: &str,
-    ) -> Result<ColorTable, WorldError> {
-        let mut legacy_blocks = HashMap::new();
-        for (line_no, line) in colors_csv.lines().enumerate() {
-            let mut fields = line.split(';');
-            let id = parse_csv_u16(fields.next(), "block id", line_no)?;
-            let data = parse_csv_u16(fields.next(), "block data", line_no)?;
-            let hex = fields.next().ok_or_else(|| {
-                WorldError::Color(format!("colors.csv line {} missing color", line_no))
-            })?;
-            let color = u32::from_str_radix(hex, 16).map_err(|_| {
-                WorldError::Color(format!("colors.csv line {} invalid hex '{hex}'", line_no))
-            })?;
-            let tint = if LEGACY_GRASS_IDS.contains(&id) {
-                TintKind::Grass
-            } else if LEGACY_FOLIAGE_IDS.contains(&id) {
-                TintKind::Foliage
-            } else if LEGACY_WATER_IDS.contains(&id) {
-                TintKind::Water
-            } else {
-                TintKind::None
-            };
-            let def = BlockDef {
-                color,
-                tint,
-                transparent: LEGACY_TRANSPARENT_IDS.contains(&id),
-                water: LEGACY_WATER_IDS.contains(&id),
-                foliage: LEGACY_FOLIAGE_IDS.contains(&id),
-            };
-            legacy_blocks.insert((id << 4) | data, def);
-        }
-
-        let mut legacy_biomes: Vec<Option<BiomeDef>> = (0..256).map(|_| None).collect();
-        for (line_no, line) in biome_csv.lines().enumerate() {
-            let mut fields = line.split(';');
-            let id = parse_csv_u16(fields.next(), "biome id", line_no)? as usize;
-            let def = parse_biome_fields(&mut fields, line_no)?;
-            if let Some(slot) = legacy_biomes.get_mut(id) {
-                *slot = Some(def);
-            }
-        }
-
-        Ok(ColorTable {
-            blocks: HashMap::new(),
-            state_maps: HashMap::new(),
-            transparent: Vec::new(),
-            water: Vec::new(),
-            foliage: Vec::new(),
-            biomes: Vec::new(),
-            known: HashSet::new(),
-            legacy_biomes: Some(legacy_biomes),
-            legacy_blocks: Some(legacy_blocks),
-            id: ColorTable::next_id(),
-        })
-    }
-
     fn load_json(
         colors_json: &str,
         properties_json: &str,
@@ -112,8 +46,8 @@ impl ColorTable {
             WorldError::Color(format!("failed to parse color properties json: {e}"))
         })?;
 
-        let state_maps = parse_states(colors.get("states"))?;
-        let blocks = parse_block_states(colors.get("colors"))?;
+        let state_bits = parse_state_bits(colors.get("states"))?;
+        let blocks = parse_block_states(colors.get("colors"), &state_bits)?;
         let (biomes, legacy_biomes) = if legacy_tints {
             (Vec::new(), Some(parse_legacy_biomes(colors.get("tints"))?))
         } else {
@@ -143,7 +77,6 @@ impl ColorTable {
 
         Ok(ColorTable {
             blocks,
-            state_maps,
             transparent,
             water,
             foliage,
@@ -156,44 +89,7 @@ impl ColorTable {
     }
 }
 
-/// Parses a `u16` CSV field with an error message.
-fn parse_csv_u16(field: Option<&str>, what: &str, line: usize) -> Result<u16, WorldError> {
-    field
-        .ok_or_else(|| WorldError::Color(format!("csv line {} missing {what}", line)))?
-        .trim()
-        .parse()
-        .map_err(|_| WorldError::Color(format!("csv line {} invalid {what}", line)))
-}
-
-/// Parses the 3-4 tint colors that follow a biome id in `biome_colors.csv`.
-fn parse_biome_fields(
-    fields: &mut dyn Iterator<Item = &str>,
-    line: usize,
-) -> Result<BiomeDef, WorldError> {
-    let mut parse = |what: &str| -> Result<u32, WorldError> {
-        let hex = fields
-            .next()
-            .ok_or_else(|| {
-                WorldError::Color(format!("biome_colors.csv line {line} missing {what}"))
-            })?
-            .trim();
-        u32::from_str_radix(hex, 16).map_err(|_| {
-            WorldError::Color(format!(
-                "biome_colors.csv line {line} invalid {what} color '{hex}'"
-            ))
-        })
-    };
-    Ok(BiomeDef {
-        grass: parse("grass")?,
-        foliage: parse("foliage")?,
-        water: parse("water")?,
-        dry_foliage: 0,
-    })
-}
-
-fn parse_states(
-    value: Option<&Value>,
-) -> Result<HashMap<String, HashMap<String, u16>>, WorldError> {
+fn parse_state_bits(value: Option<&Value>) -> Result<HashMap<u16, (String, String)>, WorldError> {
     let mut out = HashMap::new();
     let value =
         value.ok_or_else(|| WorldError::Color("colors json missing 'states'".to_string()))?;
@@ -204,19 +100,20 @@ fn parse_states(
         let values = values
             .as_object()
             .ok_or_else(|| WorldError::Color(format!("state '{property}' is not an object")))?;
-        let mut map = HashMap::new();
         for (value, bit) in values {
             let bit = bit
                 .as_u64()
                 .ok_or_else(|| WorldError::Color("state bit is not an integer".to_string()))?;
-            map.insert(value.clone(), bit as u16);
+            out.insert(bit as u16, (property.clone(), value.clone()));
         }
-        out.insert(property.clone(), map);
     }
     Ok(out)
 }
 
-fn parse_block_states(value: Option<&Value>) -> Result<HashMap<String, StateColors>, WorldError> {
+fn parse_block_states(
+    value: Option<&Value>,
+    state_bits: &HashMap<u16, (String, String)>,
+) -> Result<HashMap<String, StateColors>, WorldError> {
     let mut out = HashMap::new();
     let value =
         value.ok_or_else(|| WorldError::Color("colors json missing 'colors'".to_string()))?;
@@ -231,14 +128,36 @@ fn parse_block_states(value: Option<&Value>) -> Result<HashMap<String, StateColo
                 .as_object()
                 .ok_or_else(|| WorldError::Color(format!("block color '{name}' is invalid")))?;
             if let Some(states) = obj.get("states") {
-                // Per-state colors: keys are base64-encoded Java BitSets.
+                // Per-state colors: keys are base64-encoded Java BitSets over
+                // the global property-bit table. Normalize them to canonical
+                // `a=1,b=2` keys so state matching is semantic rather than
+                // positional.
                 let states_obj = states.as_object().ok_or_else(|| {
                     WorldError::Color(format!("block color states '{name}' is invalid"))
                 })?;
                 let mut state_colors = HashMap::new();
+                let mut keys: BTreeSet<String> = BTreeSet::new();
                 for (encoded, color) in states_obj {
                     let bits = base64::decode_bit_set(encoded)?;
-                    state_colors.insert(bits, parse_block_def(color)?);
+                    let mut props: Vec<(String, String)> = Vec::with_capacity(bits.len());
+                    for bit in bits {
+                        let (property, value) = state_bits.get(&bit).ok_or_else(|| {
+                            WorldError::Color(format!(
+                                "block '{name}' references unknown state bit {bit}"
+                            ))
+                        })?;
+                        props.push((property.clone(), value.clone()));
+                    }
+                    props.sort();
+                    for (property, _) in &props {
+                        keys.insert(property.clone());
+                    }
+                    let when = props
+                        .iter()
+                        .map(|(property, value)| format!("{property}={value}"))
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    state_colors.insert(when, parse_block_def(color)?);
                 }
                 let default =
                     match obj.get("default") {
@@ -248,6 +167,7 @@ fn parse_block_states(value: Option<&Value>) -> Result<HashMap<String, StateColo
                         })?,
                     };
                 StateColors::Multi {
+                    keys: keys.into_iter().collect(),
                     states: state_colors,
                     default,
                 }
@@ -395,31 +315,78 @@ mod tests {
         assert!(bits.windows(2).all(|w| w[0] < w[1]), "sorted set bits");
     }
 
+    const PROPERTIES: &str = r#"{"transparent":["minecraft:air"]}"#;
+
+    fn inline_table(colors: &str) -> ColorTable {
+        ColorTable::load(colors, PROPERTIES).unwrap()
+    }
+
     #[test]
-    fn load_real_color_table() {
-        let colors = include_str!("../java_1_18/colors_21w37a.json");
-        let properties = include_str!("../color_properties.json");
-        let table = ColorTable::load(colors, properties).unwrap();
+    fn canonical_state_keys_ignore_irrelevant_properties() {
+        // `occupied` has a bit in the global table but the bed's color
+        // entries only depend on `facing` and `part`. The canonical matcher
+        // must filter it out instead of requiring it in the key.
+        //
+        // bits {facing=north(0), part=foot(2)} -> byte 0b101 -> base64 "BQ=="
+        let colors = r#"{
+            "states": {
+                "facing": {"north": 0, "south": 1},
+                "part": {"foot": 2, "head": 3},
+                "occupied": {"false": 4, "true": 5}
+            },
+            "colors": {
+                "minecraft:red_bed": {
+                    "default": "b8807e",
+                    "states": {"BQ==": "b22f28"}
+                }
+            },
+            "tints": {
+                "minecraft:plains": ["91bd59", "77ab2f", "3f76e4"]
+            }
+        }"#;
+        let table = inline_table(colors);
 
-        let grass = table.resolve_block("minecraft:grass_block", &[]);
-        assert_eq!(grass.tint, TintKind::Grass);
-        assert!(!grass.transparent);
-        assert!(!grass.water);
+        let foot = table.resolve_block(
+            "minecraft:red_bed",
+            &[("facing", "north"), ("part", "foot"), ("occupied", "false")],
+        );
+        assert_eq!(foot.color, 0xb22f28);
 
-        let water = table.resolve_block("minecraft:water", &[]);
-        assert!(water.water);
-        assert_eq!(water.tint, TintKind::Water);
+        let head = table.resolve_block(
+            "minecraft:red_bed",
+            &[("facing", "north"), ("part", "head"), ("occupied", "false")],
+        );
+        assert_eq!(head.color, 0xb8807e);
 
-        let air = table.resolve_block("minecraft:air", &[]);
-        assert!(air.transparent);
+        // Missing a relevant property falls back to the default.
+        let no_part = table.resolve_block(
+            "minecraft:red_bed",
+            &[("facing", "north"), ("occupied", "false")],
+        );
+        assert_eq!(no_part.color, 0xb8807e);
+    }
 
-        // oak leaves: foliage tint depends on biome
-        let oak = table.resolve_block("minecraft:oak_leaves", &[]);
-        assert_eq!(oak.tint, TintKind::Foliage);
+    #[test]
+    fn loads_simple_blocks_and_biomes() {
+        let colors = r#"{
+            "states": {},
+            "colors": {
+                "minecraft:stone": "7d7d7d",
+                "minecraft:grass_block": {"color": "939393", "properties": 2},
+                "minecraft:air": "000000"
+            },
+            "tints": {"minecraft:plains": ["91bd59", "77ab2f", "3f76e4"]}
+        }"#;
+        let table = inline_table(colors);
 
-        // birch leaves use a static color (no biome tint)
-        let birch = table.resolve_block("minecraft:birch_leaves", &[]);
-        assert_eq!(birch.tint, TintKind::None);
+        assert_eq!(table.resolve_block("minecraft:stone", &[]).color, 0x7d7d7d);
+        assert_eq!(
+            table.resolve_block("minecraft:grass_block", &[]).tint,
+            TintKind::Grass
+        );
+        assert!(table.resolve_block("minecraft:air", &[]).transparent);
+        assert!(table.is_known("minecraft:air"));
+        assert!(!table.is_known("minecraft:not_a_real_block"));
 
         let plains = table.resolve_biome("minecraft:plains");
         assert_ne!(plains, crate::color::UNKNOWN_BIOME);

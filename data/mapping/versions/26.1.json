@@ -1,0 +1,148 @@
+{
+  "biome_keys": "names",
+  "biomes": {
+    "added": {
+      "minecraft:sulfur_caves": [
+        "91bd59",
+        "77ab2f",
+        "34bf89",
+        "a37546"
+      ]
+    },
+    "changed": {},
+    "removed": []
+  },
+  "blocks": {
+    "added": {
+      "minecraft:chiseled_cinnabar": {
+        "color": "914343",
+        "tint": "none"
+      },
+      "minecraft:chiseled_sulfur": {
+        "color": "b6a761",
+        "tint": "none"
+      },
+      "minecraft:cinnabar": {
+        "color": "97524e",
+        "tint": "none"
+      },
+      "minecraft:cinnabar_brick_slab": {
+        "color": "934543",
+        "tint": "none"
+      },
+      "minecraft:cinnabar_brick_stairs": {
+        "color": "934543",
+        "tint": "none"
+      },
+      "minecraft:cinnabar_brick_wall": {
+        "color": "934543",
+        "tint": "none"
+      },
+      "minecraft:cinnabar_bricks": {
+        "color": "934543",
+        "tint": "none"
+      },
+      "minecraft:cinnabar_slab": {
+        "color": "97524e",
+        "tint": "none"
+      },
+      "minecraft:cinnabar_stairs": {
+        "color": "97524e",
+        "tint": "none"
+      },
+      "minecraft:cinnabar_wall": {
+        "color": "97524e",
+        "tint": "none"
+      },
+      "minecraft:golden_dandelion": {
+        "color": "9f6625",
+        "tint": "none"
+      },
+      "minecraft:polished_cinnabar": {
+        "color": "974745",
+        "tint": "none"
+      },
+      "minecraft:polished_cinnabar_slab": {
+        "color": "974745",
+        "tint": "none"
+      },
+      "minecraft:polished_cinnabar_stairs": {
+        "color": "974745",
+        "tint": "none"
+      },
+      "minecraft:polished_cinnabar_wall": {
+        "color": "974745",
+        "tint": "none"
+      },
+      "minecraft:polished_sulfur": {
+        "color": "b6a862",
+        "tint": "none"
+      },
+      "minecraft:polished_sulfur_slab": {
+        "color": "b6a862",
+        "tint": "none"
+      },
+      "minecraft:polished_sulfur_stairs": {
+        "color": "b6a862",
+        "tint": "none"
+      },
+      "minecraft:polished_sulfur_wall": {
+        "color": "b6a862",
+        "tint": "none"
+      },
+      "minecraft:potent_sulfur": {
+        "color": "d3d061",
+        "tint": "none"
+      },
+      "minecraft:potted_golden_dandelion": {
+        "color": "7c4435",
+        "tint": "none"
+      },
+      "minecraft:sulfur": {
+        "color": "bdaf65",
+        "tint": "none"
+      },
+      "minecraft:sulfur_brick_slab": {
+        "color": "b5a662",
+        "tint": "none"
+      },
+      "minecraft:sulfur_brick_stairs": {
+        "color": "b5a662",
+        "tint": "none"
+      },
+      "minecraft:sulfur_brick_wall": {
+        "color": "b5a662",
+        "tint": "none"
+      },
+      "minecraft:sulfur_bricks": {
+        "color": "b5a662",
+        "tint": "none"
+      },
+      "minecraft:sulfur_slab": {
+        "color": "bdaf65",
+        "tint": "none"
+      },
+      "minecraft:sulfur_stairs": {
+        "color": "bdaf65",
+        "tint": "none"
+      },
+      "minecraft:sulfur_wall": {
+        "color": "bdaf65",
+        "tint": "none"
+      }
+    },
+    "changed": {
+      "minecraft:frogspawn": {
+        "color": "6e5f56",
+        "tint": "none"
+      },
+      "minecraft:stripped_spruce_log": {
+        "color": "715632",
+        "tint": "none"
+      }
+    },
+    "removed": []
+  },
+  "label": "26.1",
+  "min_data_version": 4764
+}

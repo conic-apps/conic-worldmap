@@ -1,0 +1,10 @@
+[package]
+name = "mapping-gen"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Maintainer tool: import MCA Selector color JSON into canonical deltas and compile the embedded mapping blob"
+
+[dependencies]
+flate2 = "1"
+serde_json = "1"

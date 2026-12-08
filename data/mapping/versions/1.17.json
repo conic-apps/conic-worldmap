@@ -1,0 +1,2464 @@
+{
+  "biome_keys": "ids",
+  "biomes": {
+    "added": {
+      "174": [
+        "91bd59",
+        "77ab2f",
+        "3f76e4",
+        ""
+      ],
+      "175": [
+        "8eb971",
+        "71a74d",
+        "3f76e4",
+        ""
+      ]
+    },
+    "changed": {},
+    "removed": []
+  },
+  "blocks": {
+    "added": {
+      "minecraft:amethyst_block": {
+        "color": "8561bf",
+        "tint": "none"
+      },
+      "minecraft:amethyst_cluster": {
+        "color": "a37ecf",
+        "tint": "none"
+      },
+      "minecraft:azalea": {
+        "color": "657c2f",
+        "tint": "none"
+      },
+      "minecraft:azalea_leaves": {
+        "color": "5a722c",
+        "tint": "none"
+      },
+      "minecraft:big_dripleaf": {
+        "color": "6f8d33",
+        "tint": "none"
+      },
+      "minecraft:big_dripleaf_stem": {
+        "color": "5b732d",
+        "tint": "none"
+      },
+      "minecraft:black_candle": {
+        "default": {
+          "color": "262439",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "493033",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "493033",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "493033",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "493033",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "493033",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "493033",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "262439",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "493033",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "493033",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:black_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:blue_candle": {
+        "default": {
+          "color": "394ca1",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "4054b3",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "4054b3",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "4054b3",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "4054b3",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "4054b3",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "4054b3",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "394ca1",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "4054b3",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "4054b3",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:blue_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:brown_candle": {
+        "default": {
+          "color": "6f4629",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "936033",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "936033",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "936033",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "936033",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "936033",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "936033",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "6f4629",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "936033",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "936033",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:brown_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:budding_amethyst": {
+        "color": "8460ba",
+        "tint": "none"
+      },
+      "minecraft:calcite": {
+        "color": "dfe0dc",
+        "tint": "none"
+      },
+      "minecraft:candle": {
+        "default": {
+          "color": "e8c899",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "ebd2ad",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "ebd2ad",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "ebd2ad",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "ebd2ad",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "ebd2ad",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "ebd2ad",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "e8c899",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "ebd2ad",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "ebd2ad",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:cave_vines": {
+        "default": {
+          "color": "697029",
+          "tint": "none"
+        },
+        "states": {
+          "berries=false": {
+            "color": "5a6d28",
+            "tint": "none"
+          },
+          "berries=true": {
+            "color": "697029",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:cave_vines_plant": {
+        "default": {
+          "color": "696b28",
+          "tint": "none"
+        },
+        "states": {
+          "berries=false": {
+            "color": "586526",
+            "tint": "none"
+          },
+          "berries=true": {
+            "color": "696b28",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:chiseled_deepslate": {
+        "color": "363636",
+        "tint": "none"
+      },
+      "minecraft:cobbled_deepslate": {
+        "color": "4d4d50",
+        "tint": "none"
+      },
+      "minecraft:cobbled_deepslate_slab": {
+        "color": "4d4d50",
+        "tint": "none"
+      },
+      "minecraft:cobbled_deepslate_stairs": {
+        "color": "4d4d50",
+        "tint": "none"
+      },
+      "minecraft:cobbled_deepslate_wall": {
+        "color": "4d4d50",
+        "tint": "none"
+      },
+      "minecraft:copper_block": {
+        "color": "c06b4f",
+        "tint": "none"
+      },
+      "minecraft:copper_ore": {
+        "color": "7c7d78",
+        "tint": "none"
+      },
+      "minecraft:cracked_deepslate_bricks": {
+        "color": "404041",
+        "tint": "none"
+      },
+      "minecraft:cracked_deepslate_tiles": {
+        "color": "343434",
+        "tint": "none"
+      },
+      "minecraft:cut_copper": {
+        "color": "bf6a50",
+        "tint": "none"
+      },
+      "minecraft:cut_copper_slab": {
+        "color": "bf6a50",
+        "tint": "none"
+      },
+      "minecraft:cut_copper_stairs": {
+        "color": "bf6a50",
+        "tint": "none"
+      },
+      "minecraft:cyan_candle": {
+        "default": {
+          "color": "117b7b",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "2b9286",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "2b9286",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "2b9286",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "2b9286",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "2b9286",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "2b9286",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "117b7b",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "2b9286",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "2b9286",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:cyan_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:deepslate": {
+        "color": "575759",
+        "tint": "none"
+      },
+      "minecraft:deepslate_brick_slab": {
+        "color": "464647",
+        "tint": "none"
+      },
+      "minecraft:deepslate_brick_stairs": {
+        "color": "464647",
+        "tint": "none"
+      },
+      "minecraft:deepslate_brick_wall": {
+        "color": "464647",
+        "tint": "none"
+      },
+      "minecraft:deepslate_bricks": {
+        "color": "464647",
+        "tint": "none"
+      },
+      "minecraft:deepslate_coal_ore": {
+        "color": "4a4a4c",
+        "tint": "none"
+      },
+      "minecraft:deepslate_copper_ore": {
+        "color": "5c5d59",
+        "tint": "none"
+      },
+      "minecraft:deepslate_diamond_ore": {
+        "color": "536a6a",
+        "tint": "none"
+      },
+      "minecraft:deepslate_emerald_ore": {
+        "color": "4e6857",
+        "tint": "none"
+      },
+      "minecraft:deepslate_gold_ore": {
+        "color": "73664e",
+        "tint": "none"
+      },
+      "minecraft:deepslate_iron_ore": {
+        "color": "6a635e",
+        "tint": "none"
+      },
+      "minecraft:deepslate_lapis_ore": {
+        "color": "4f5a73",
+        "tint": "none"
+      },
+      "minecraft:deepslate_redstone_ore": {
+        "color": "68494a",
+        "tint": "none"
+      },
+      "minecraft:deepslate_tile_slab": {
+        "color": "363637",
+        "tint": "none"
+      },
+      "minecraft:deepslate_tile_stairs": {
+        "color": "363637",
+        "tint": "none"
+      },
+      "minecraft:deepslate_tile_wall": {
+        "color": "363637",
+        "tint": "none"
+      },
+      "minecraft:deepslate_tiles": {
+        "color": "363637",
+        "tint": "none"
+      },
+      "minecraft:dirt_path": {
+        "color": "947941",
+        "tint": "none"
+      },
+      "minecraft:dripstone_block": {
+        "color": "866b5c",
+        "tint": "none"
+      },
+      "minecraft:exposed_copper": {
+        "color": "a17d67",
+        "tint": "none"
+      },
+      "minecraft:exposed_cut_copper": {
+        "color": "9a7965",
+        "tint": "none"
+      },
+      "minecraft:exposed_cut_copper_slab": {
+        "color": "9a7965",
+        "tint": "none"
+      },
+      "minecraft:exposed_cut_copper_stairs": {
+        "color": "9a7965",
+        "tint": "none"
+      },
+      "minecraft:flowering_azalea": {
+        "color": "707940",
+        "tint": "none"
+      },
+      "minecraft:flowering_azalea_leaves": {
+        "color": "636f3c",
+        "tint": "none"
+      },
+      "minecraft:glow_lichen": {
+        "color": "708279",
+        "tint": "none"
+      },
+      "minecraft:gray_candle": {
+        "default": {
+          "color": "505e60",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "767a6c",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "767a6c",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "767a6c",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "767a6c",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "767a6c",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "767a6c",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "505e60",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "767a6c",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "767a6c",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:gray_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:green_candle": {
+        "default": {
+          "color": "486014",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "647316",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "647316",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "647316",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "647316",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "647316",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "647316",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "486014",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "647316",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "647316",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:green_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:hanging_roots": {
+        "color": "a1735b",
+        "tint": "none"
+      },
+      "minecraft:infested_deepslate": {
+        "color": "575759",
+        "tint": "none"
+      },
+      "minecraft:large_amethyst_bud": {
+        "color": "a17eca",
+        "tint": "none"
+      },
+      "minecraft:lava_cauldron": {
+        "color": "49484a",
+        "tint": "none"
+      },
+      "minecraft:light": {
+        "color": "fffb1e",
+        "tint": "none"
+      },
+      "minecraft:light_blue_candle": {
+        "default": {
+          "color": "2289c4",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "45a1c9",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "45a1c9",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "45a1c9",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "45a1c9",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "45a1c9",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "45a1c9",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "2289c4",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "45a1c9",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "45a1c9",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:light_blue_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:light_gray_candle": {
+        "default": {
+          "color": "767870",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "97937e",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "97937e",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "97937e",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "97937e",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "97937e",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "97937e",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "767870",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "97937e",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "97937e",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:light_gray_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:lightning_rod": {
+        "default": {
+          "color": "c46f53",
+          "tint": "none"
+        },
+        "states": {
+          "facing=down,powered=false,waterlogged=false": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=down,powered=false,waterlogged=true": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=down,powered=true,waterlogged=false": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=down,powered=true,waterlogged=true": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=east,powered=false,waterlogged=false": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=east,powered=false,waterlogged=true": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=east,powered=true,waterlogged=false": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=east,powered=true,waterlogged=true": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=north,powered=false,waterlogged=false": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=north,powered=false,waterlogged=true": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=north,powered=true,waterlogged=false": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=north,powered=true,waterlogged=true": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=south,powered=false,waterlogged=false": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=south,powered=false,waterlogged=true": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=south,powered=true,waterlogged=false": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=south,powered=true,waterlogged=true": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=up,powered=false,waterlogged=false": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=up,powered=false,waterlogged=true": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=up,powered=true,waterlogged=false": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=up,powered=true,waterlogged=true": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=west,powered=false,waterlogged=false": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=west,powered=false,waterlogged=true": {
+            "color": "c46f53",
+            "tint": "none"
+          },
+          "facing=west,powered=true,waterlogged=false": {
+            "color": "ffffff",
+            "tint": "none"
+          },
+          "facing=west,powered=true,waterlogged=true": {
+            "color": "ffffff",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:lime_candle": {
+        "default": {
+          "color": "62ab16",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "7cb51e",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "7cb51e",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "7cb51e",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "7cb51e",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "7cb51e",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "7cb51e",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "62ab16",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "7cb51e",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "7cb51e",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:lime_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:magenta_candle": {
+        "default": {
+          "color": "a02d99",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "b645a1",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "b645a1",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "b645a1",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "b645a1",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "b645a1",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "b645a1",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "a02d99",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "b645a1",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "b645a1",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:magenta_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:medium_amethyst_bud": {
+        "color": "9e78c9",
+        "tint": "none"
+      },
+      "minecraft:moss_block": {
+        "color": "596d2d",
+        "tint": "none"
+      },
+      "minecraft:moss_carpet": {
+        "color": "596d2d",
+        "tint": "none"
+      },
+      "minecraft:orange_candle": {
+        "default": {
+          "color": "db6409",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "e2831a",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "e2831a",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "e2831a",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "e2831a",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "e2831a",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "e2831a",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "db6409",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "e2831a",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "e2831a",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:orange_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:oxidized_copper": {
+        "color": "52a284",
+        "tint": "none"
+      },
+      "minecraft:oxidized_cut_copper": {
+        "color": "4f997e",
+        "tint": "none"
+      },
+      "minecraft:oxidized_cut_copper_slab": {
+        "color": "4f997e",
+        "tint": "none"
+      },
+      "minecraft:oxidized_cut_copper_stairs": {
+        "color": "4f997e",
+        "tint": "none"
+      },
+      "minecraft:pink_candle": {
+        "default": {
+          "color": "d0658e",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "d98396",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "d98396",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "d98396",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "d98396",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "d98396",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "d98396",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "d0658e",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "d98396",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "d98396",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:pink_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:pointed_dripstone": {
+        "default": {
+          "color": "816659",
+          "tint": "none"
+        },
+        "states": {
+          "thickness=base,vertical_direction=down,waterlogged=false": {
+            "color": "816659",
+            "tint": "none"
+          },
+          "thickness=base,vertical_direction=down,waterlogged=true": {
+            "color": "816659",
+            "tint": "none"
+          },
+          "thickness=base,vertical_direction=up,waterlogged=false": {
+            "color": "816659",
+            "tint": "none"
+          },
+          "thickness=base,vertical_direction=up,waterlogged=true": {
+            "color": "816659",
+            "tint": "none"
+          },
+          "thickness=frustum,vertical_direction=down,waterlogged=false": {
+            "color": "806659",
+            "tint": "none"
+          },
+          "thickness=frustum,vertical_direction=down,waterlogged=true": {
+            "color": "806659",
+            "tint": "none"
+          },
+          "thickness=frustum,vertical_direction=up,waterlogged=false": {
+            "color": "806659",
+            "tint": "none"
+          },
+          "thickness=frustum,vertical_direction=up,waterlogged=true": {
+            "color": "806659",
+            "tint": "none"
+          },
+          "thickness=middle,vertical_direction=down,waterlogged=false": {
+            "color": "82675a",
+            "tint": "none"
+          },
+          "thickness=middle,vertical_direction=down,waterlogged=true": {
+            "color": "82675a",
+            "tint": "none"
+          },
+          "thickness=middle,vertical_direction=up,waterlogged=false": {
+            "color": "82675a",
+            "tint": "none"
+          },
+          "thickness=middle,vertical_direction=up,waterlogged=true": {
+            "color": "82675a",
+            "tint": "none"
+          },
+          "thickness=tip,vertical_direction=down,waterlogged=false": {
+            "color": "886d5d",
+            "tint": "none"
+          },
+          "thickness=tip,vertical_direction=down,waterlogged=true": {
+            "color": "886d5d",
+            "tint": "none"
+          },
+          "thickness=tip,vertical_direction=up,waterlogged=false": {
+            "color": "886d5d",
+            "tint": "none"
+          },
+          "thickness=tip,vertical_direction=up,waterlogged=true": {
+            "color": "886d5d",
+            "tint": "none"
+          },
+          "thickness=tip_merge,vertical_direction=down,waterlogged=false": {
+            "color": "8a6f5f",
+            "tint": "none"
+          },
+          "thickness=tip_merge,vertical_direction=down,waterlogged=true": {
+            "color": "8a6f5f",
+            "tint": "none"
+          },
+          "thickness=tip_merge,vertical_direction=up,waterlogged=false": {
+            "color": "8a6f5f",
+            "tint": "none"
+          },
+          "thickness=tip_merge,vertical_direction=up,waterlogged=true": {
+            "color": "8a6f5f",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:polished_deepslate": {
+        "color": "484849",
+        "tint": "none"
+      },
+      "minecraft:polished_deepslate_slab": {
+        "color": "484849",
+        "tint": "none"
+      },
+      "minecraft:polished_deepslate_stairs": {
+        "color": "484849",
+        "tint": "none"
+      },
+      "minecraft:polished_deepslate_wall": {
+        "color": "484849",
+        "tint": "none"
+      },
+      "minecraft:potted_azalea_bush": {
+        "color": "647a2f",
+        "tint": "none"
+      },
+      "minecraft:potted_flowering_azalea_bush": {
+        "color": "727746",
+        "tint": "none"
+      },
+      "minecraft:powder_snow": {
+        "color": "f8fdfd",
+        "tint": "none"
+      },
+      "minecraft:powder_snow_cauldron": {
+        "color": "49484a",
+        "tint": "none"
+      },
+      "minecraft:purple_candle": {
+        "default": {
+          "color": "69229f",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "7c2190",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "7c2190",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "7c2190",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "7c2190",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "7c2190",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "7c2190",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "69229f",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "7c2190",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "7c2190",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:purple_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:raw_copper_block": {
+        "color": "9a694f",
+        "tint": "none"
+      },
+      "minecraft:raw_gold_block": {
+        "color": "dda92e",
+        "tint": "none"
+      },
+      "minecraft:raw_iron_block": {
+        "color": "a6876b",
+        "tint": "none"
+      },
+      "minecraft:red_candle": {
+        "default": {
+          "color": "992624",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "b4412f",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "b4412f",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "b4412f",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "b4412f",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "b4412f",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "b4412f",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "992624",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "b4412f",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "b4412f",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:red_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:rooted_dirt": {
+        "color": "90674c",
+        "tint": "none"
+      },
+      "minecraft:sculk_sensor": {
+        "color": "074654",
+        "tint": "none"
+      },
+      "minecraft:small_amethyst_bud": {
+        "color": "8363c0",
+        "tint": "none"
+      },
+      "minecraft:small_dripleaf": {
+        "default": {
+          "color": "5e7a2d",
+          "tint": "none"
+        },
+        "states": {
+          "facing=east,half=lower,waterlogged=false": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=east,half=lower,waterlogged=true": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=east,half=upper,waterlogged=false": {
+            "color": "5e772d",
+            "tint": "none"
+          },
+          "facing=east,half=upper,waterlogged=true": {
+            "color": "5e772d",
+            "tint": "none"
+          },
+          "facing=north,half=lower,waterlogged=false": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=north,half=lower,waterlogged=true": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=north,half=upper,waterlogged=false": {
+            "color": "5e772d",
+            "tint": "none"
+          },
+          "facing=north,half=upper,waterlogged=true": {
+            "color": "5e772d",
+            "tint": "none"
+          },
+          "facing=south,half=lower,waterlogged=false": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=south,half=lower,waterlogged=true": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=south,half=upper,waterlogged=false": {
+            "color": "5e772d",
+            "tint": "none"
+          },
+          "facing=south,half=upper,waterlogged=true": {
+            "color": "5e772d",
+            "tint": "none"
+          },
+          "facing=west,half=lower,waterlogged=false": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=west,half=lower,waterlogged=true": {
+            "color": "5e7a2d",
+            "tint": "none"
+          },
+          "facing=west,half=upper,waterlogged=false": {
+            "color": "5e772d",
+            "tint": "none"
+          },
+          "facing=west,half=upper,waterlogged=true": {
+            "color": "5e772d",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:smooth_basalt": {
+        "color": "48484e",
+        "tint": "none"
+      },
+      "minecraft:spore_blossom": {
+        "color": "ce609e",
+        "tint": "none"
+      },
+      "minecraft:tinted_glass": {
+        "color": "2b262c",
+        "tint": "none"
+      },
+      "minecraft:tuff": {
+        "color": "6c6d66",
+        "tint": "none"
+      },
+      "minecraft:water_cauldron": {
+        "color": "49484a",
+        "tint": "none"
+      },
+      "minecraft:waxed_copper_block": {
+        "color": "c06b4f",
+        "tint": "none"
+      },
+      "minecraft:waxed_cut_copper": {
+        "color": "bf6a50",
+        "tint": "none"
+      },
+      "minecraft:waxed_cut_copper_slab": {
+        "color": "bf6a50",
+        "tint": "none"
+      },
+      "minecraft:waxed_cut_copper_stairs": {
+        "color": "bf6a50",
+        "tint": "none"
+      },
+      "minecraft:waxed_exposed_copper": {
+        "color": "a17d67",
+        "tint": "none"
+      },
+      "minecraft:waxed_exposed_cut_copper": {
+        "color": "9a7965",
+        "tint": "none"
+      },
+      "minecraft:waxed_exposed_cut_copper_slab": {
+        "color": "9a7965",
+        "tint": "none"
+      },
+      "minecraft:waxed_exposed_cut_copper_stairs": {
+        "color": "9a7965",
+        "tint": "none"
+      },
+      "minecraft:waxed_oxidized_copper": {
+        "color": "52a284",
+        "tint": "none"
+      },
+      "minecraft:waxed_oxidized_cut_copper": {
+        "color": "4f997e",
+        "tint": "none"
+      },
+      "minecraft:waxed_oxidized_cut_copper_slab": {
+        "color": "4f997e",
+        "tint": "none"
+      },
+      "minecraft:waxed_oxidized_cut_copper_stairs": {
+        "color": "4f997e",
+        "tint": "none"
+      },
+      "minecraft:waxed_weathered_copper": {
+        "color": "6c996e",
+        "tint": "none"
+      },
+      "minecraft:waxed_weathered_cut_copper": {
+        "color": "6d916b",
+        "tint": "none"
+      },
+      "minecraft:waxed_weathered_cut_copper_slab": {
+        "color": "6d916b",
+        "tint": "none"
+      },
+      "minecraft:waxed_weathered_cut_copper_stairs": {
+        "color": "6d916b",
+        "tint": "none"
+      },
+      "minecraft:weathered_copper": {
+        "color": "6c996e",
+        "tint": "none"
+      },
+      "minecraft:weathered_cut_copper": {
+        "color": "6d916b",
+        "tint": "none"
+      },
+      "minecraft:weathered_cut_copper_slab": {
+        "color": "6d916b",
+        "tint": "none"
+      },
+      "minecraft:weathered_cut_copper_stairs": {
+        "color": "6d916b",
+        "tint": "none"
+      },
+      "minecraft:white_candle": {
+        "default": {
+          "color": "d2d8d9",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "d9d9ce",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "d9d9ce",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "d9d9ce",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "d9d9ce",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "d9d9ce",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "d9d9ce",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "d2d8d9",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "d9d9ce",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "d9d9ce",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:white_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      },
+      "minecraft:yellow_candle": {
+        "default": {
+          "color": "d1a432",
+          "tint": "none"
+        },
+        "states": {
+          "candles=1,lit=false,waterlogged=false": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=1,lit=false,waterlogged=true": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=false": {
+            "color": "d8b74a",
+            "tint": "none"
+          },
+          "candles=1,lit=true,waterlogged=true": {
+            "color": "d8b74a",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=false": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=2,lit=false,waterlogged=true": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=false": {
+            "color": "d8b74a",
+            "tint": "none"
+          },
+          "candles=2,lit=true,waterlogged=true": {
+            "color": "d8b74a",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=false": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=3,lit=false,waterlogged=true": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=false": {
+            "color": "d8b74a",
+            "tint": "none"
+          },
+          "candles=3,lit=true,waterlogged=true": {
+            "color": "d8b74a",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=false": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=4,lit=false,waterlogged=true": {
+            "color": "d1a432",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=false": {
+            "color": "d8b74a",
+            "tint": "none"
+          },
+          "candles=4,lit=true,waterlogged=true": {
+            "color": "d8b74a",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:yellow_candle_cake": {
+        "color": "f8ded6",
+        "tint": "none"
+      }
+    },
+    "changed": {
+      "minecraft:activator_rail": {
+        "default": {
+          "color": "73574a",
+          "tint": "none"
+        },
+        "states": {
+          "powered=false,shape=ascending_east,waterlogged=false": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_east,waterlogged=true": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_north,waterlogged=false": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_north,waterlogged=true": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_south,waterlogged=false": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_south,waterlogged=true": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_west,waterlogged=false": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_west,waterlogged=true": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=east_west,waterlogged=false": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=east_west,waterlogged=true": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=north_south,waterlogged=false": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=false,shape=north_south,waterlogged=true": {
+            "color": "73574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_east,waterlogged=false": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_east,waterlogged=true": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_north,waterlogged=false": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_north,waterlogged=true": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_south,waterlogged=false": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_south,waterlogged=true": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_west,waterlogged=false": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_west,waterlogged=true": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=east_west,waterlogged=false": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=east_west,waterlogged=true": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=north_south,waterlogged=false": {
+            "color": "8f574a",
+            "tint": "none"
+          },
+          "powered=true,shape=north_south,waterlogged=true": {
+            "color": "8f574a",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:coal_ore": {
+        "color": "696969",
+        "tint": "none"
+      },
+      "minecraft:cracked_polished_blackstone_bricks": {
+        "color": "2c252b",
+        "tint": "none"
+      },
+      "minecraft:detector_rail": {
+        "default": {
+          "color": "7b685a",
+          "tint": "none"
+        },
+        "states": {
+          "powered=false,shape=ascending_east,waterlogged=false": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_east,waterlogged=true": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_north,waterlogged=false": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_north,waterlogged=true": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_south,waterlogged=false": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_south,waterlogged=true": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_west,waterlogged=false": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_west,waterlogged=true": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=east_west,waterlogged=false": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=east_west,waterlogged=true": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=north_south,waterlogged=false": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=false,shape=north_south,waterlogged=true": {
+            "color": "7b685a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_east,waterlogged=false": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_east,waterlogged=true": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_north,waterlogged=false": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_north,waterlogged=true": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_south,waterlogged=false": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_south,waterlogged=true": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_west,waterlogged=false": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_west,waterlogged=true": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=east_west,waterlogged=false": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=east_west,waterlogged=true": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=north_south,waterlogged=false": {
+            "color": "896759",
+            "tint": "none"
+          },
+          "powered=true,shape=north_south,waterlogged=true": {
+            "color": "896759",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:diamond_ore": {
+        "color": "798d8c",
+        "tint": "none"
+      },
+      "minecraft:emerald_ore": {
+        "color": "6c8873",
+        "tint": "none"
+      },
+      "minecraft:gilded_blackstone": {
+        "color": "372a26",
+        "tint": "none"
+      },
+      "minecraft:gold_ore": {
+        "color": "91856a",
+        "tint": "none"
+      },
+      "minecraft:iron_ore": {
+        "color": "88817a",
+        "tint": "none"
+      },
+      "minecraft:lapis_ore": {
+        "color": "6b758d",
+        "tint": "none"
+      },
+      "minecraft:polished_blackstone_brick_slab": {
+        "color": "302a31",
+        "tint": "none"
+      },
+      "minecraft:polished_blackstone_brick_stairs": {
+        "color": "302a31",
+        "tint": "none"
+      },
+      "minecraft:polished_blackstone_brick_wall": {
+        "color": "302a31",
+        "tint": "none"
+      },
+      "minecraft:polished_blackstone_bricks": {
+        "color": "302a31",
+        "tint": "none"
+      },
+      "minecraft:powered_rail": {
+        "default": {
+          "color": "896d4a",
+          "tint": "none"
+        },
+        "states": {
+          "powered=false,shape=ascending_east,waterlogged=false": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_east,waterlogged=true": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_north,waterlogged=false": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_north,waterlogged=true": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_south,waterlogged=false": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_south,waterlogged=true": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_west,waterlogged=false": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=ascending_west,waterlogged=true": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=east_west,waterlogged=false": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=east_west,waterlogged=true": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=north_south,waterlogged=false": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=false,shape=north_south,waterlogged=true": {
+            "color": "896d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_east,waterlogged=false": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_east,waterlogged=true": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_north,waterlogged=false": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_north,waterlogged=true": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_south,waterlogged=false": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_south,waterlogged=true": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_west,waterlogged=false": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=ascending_west,waterlogged=true": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=east_west,waterlogged=false": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=east_west,waterlogged=true": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=north_south,waterlogged=false": {
+            "color": "9a6d4a",
+            "tint": "none"
+          },
+          "powered=true,shape=north_south,waterlogged=true": {
+            "color": "9a6d4a",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:rail": {
+        "default": {
+          "color": "7d6f58",
+          "tint": "none"
+        },
+        "states": {
+          "shape=ascending_east,waterlogged=false": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=ascending_east,waterlogged=true": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=ascending_north,waterlogged=false": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=ascending_north,waterlogged=true": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=ascending_south,waterlogged=false": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=ascending_south,waterlogged=true": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=ascending_west,waterlogged=false": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=ascending_west,waterlogged=true": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=east_west,waterlogged=false": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=east_west,waterlogged=true": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=north_east,waterlogged=false": {
+            "color": "827359",
+            "tint": "none"
+          },
+          "shape=north_east,waterlogged=true": {
+            "color": "827359",
+            "tint": "none"
+          },
+          "shape=north_south,waterlogged=false": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=north_south,waterlogged=true": {
+            "color": "7d6f58",
+            "tint": "none"
+          },
+          "shape=north_west,waterlogged=false": {
+            "color": "827359",
+            "tint": "none"
+          },
+          "shape=north_west,waterlogged=true": {
+            "color": "827359",
+            "tint": "none"
+          },
+          "shape=south_east,waterlogged=false": {
+            "color": "827359",
+            "tint": "none"
+          },
+          "shape=south_east,waterlogged=true": {
+            "color": "827359",
+            "tint": "none"
+          },
+          "shape=south_west,waterlogged=false": {
+            "color": "827359",
+            "tint": "none"
+          },
+          "shape=south_west,waterlogged=true": {
+            "color": "827359",
+            "tint": "none"
+          }
+        }
+      },
+      "minecraft:redstone_ore": {
+        "color": "8c6d6d",
+        "tint": "none"
+      },
+      "minecraft:smoker": {
+        "color": "555351",
+        "tint": "none"
+      }
+    },
+    "removed": [
+      "minecraft:grass_path"
+    ]
+  },
+  "label": "1.17",
+  "min_data_version": 2681
+}

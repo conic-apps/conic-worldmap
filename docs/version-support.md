@@ -7,7 +7,7 @@ is what makes new Minecraft releases cheap to support:
 |---|---|---|---|
 | Chunk encoding | container, section layout, palette encoding | `src/chunk.rs`, `src/region.rs` | structural detection |
 | World layout | dimension directories | `src/lib.rs` (`resolve_region_dir`) | probe both layouts |
-| Color mapping | block colors, biome tints | `src/mapping/`, `COLOR_TABLES` in `src/lib.rs` | `DataVersion` range |
+| Color mapping | block colors, biome tints | `data/mapping/`, embedded blob | `DataVersion` timeline |
 
 The world's `DataVersion` is **only** used to pick a color mapping. Chunk and
 layout parsing never branch on it, so a world saved by a version this crate
@@ -37,6 +37,10 @@ This is deliberately tolerant: a future release that renames a key again
 usually needs one entry in `PALETTE_NAME_KEYS` / `PALETTE_PROPERTY_KEYS`
 rather than a new parser or a new `ChunkFormat`.
 
+The renderer itself never branches on the storage era: `Chunk::block_ref` and
+`Chunk::biome_ref` turn either storage into a small reference enum
+(`Palette`/`Legacy`), so a new era only touches `chunk`.
+
 Anything the decoder still cannot resolve is *reported*, never silently
 treated as white terrain:
 
@@ -47,10 +51,10 @@ treated as white terrain:
   chunk.
 
 Caveat: 26.3 default-state shorthands omit properties. State-level colors
-(`ColorTable` per-state masks, 112 blocks such as beds, candles, crops) then
-fall back to the mapping's `default` color. Embedding per-version default
-block states (like Overviewer's `generateBlockstateDefaults.py`) would be
-needed for exact parity; the map difference is small and currently accepted.
+(blocks such as beds, candles, crops) then fall back to the mapping's
+`default` color. Embedding per-version default block states (like
+Overviewer's `generateBlockstateDefaults.py`) would be needed for exact
+parity; the map difference is small and currently accepted.
 
 ## 2. World layout
 
@@ -65,52 +69,51 @@ new probe here plus an entry in `available_dimensions`.
 
 ## 3. Color mappings
 
-All embedded mappings live in one ordered table (`COLOR_TABLES` in
-`src/lib.rs`). Each entry is:
+The crate embeds one compressed blob generated from `data/mapping/versions/`
+(see [`mapping-data.md`](mapping-data.md) for the model and
+[`../data/mapping/README.md`](../data/mapping/README.md) for regeneration):
 
-```rust
-ColorTableSpec {
-    min_data_version: 4998,           // lowest DataVersion it covers
-    version: "26.3",                  // label, exposed via
-                                      // WorldMap::color_mapping_version()
-    source: ColorSource::Json(COLORS_26_3),
-}
-```
+- canonical per-version deltas with semantic state keys
+  (`facing=north,part=foot`), not positional Java `BitSet`s;
+- interned leaf definitions, layouts and biome tints;
+- one version timeline per block/biome, so unchanged definitions are stored
+  once;
+- `color_properties.json` and the 1.9–1.12 CSVs as part of the same blob.
 
-Selection takes the newest entry whose `min_data_version` is not above the
-world's. A world newer than every entry falls back to the newest one; blocks
-it cannot color show up in `RenderResult::unknown_blocks`.
-
-Mappings are generated from the vanilla client with MCA Selector's mapping
-generator and stored under `src/mapping/java_<major>/`:
-
-- `java_1_9/colors.csv`, `biome_colors.csv` — pre-flattening block ids
-  (`source: PreFlattening`),
-- 1.13–1.17 JSON — integer biome-id tints (`source: LegacyJson`),
-- 1.18+ JSON — namespaced biome tints (`source: Json`).
+Selection takes the newest timeline entry whose `min_data_version` is not above
+the world's; the table is materialized once and cached. A world newer than
+every entry falls back to the newest one, and blocks it cannot color show up
+in `RenderResult::unknown_blocks`.
 
 ## Adding a Minecraft version
 
-1. **Generate the mapping** with MCA Selector's mapping generator for the new
-   version and drop it into `src/mapping/java_<major>/colors_<version>.json`.
-   Keep one file per registry generation; do not edit older files.
-2. **Add one `COLOR_TABLES` entry** with the version's lowest DataVersion and
-   a label. Keep the table ordered ascending.
-3. **Check the chunk encoding** against a world saved by the new version
+1. **Generate the raw mapping** with MCA Selector's mapping generator (or any
+   producer of the same JSON shape) into a directory laid out like the old
+   `src/mapping/`: `java_1_13/colors_17w47a.json`, …,
+   `java_26/colors_26.3-snapshot-1.json`.
+2. **Import it**: add one `VersionSpec` entry to
+   `tools/mapping-gen/src/main.rs` and run
+   `cargo run -p mapping-gen -- --import --raw <raw-dir> --data data/mapping`.
+   This writes a small canonical delta; do not edit older deltas.
+3. **Compile the blob**:
+   `cargo run -p mapping-gen -- --compile --data data/mapping --blob src/mapping/mapping.bin.zlib`
+   and verify with `--check` (also what CI should run).
+4. **Check the chunk encoding** against a world saved by the new version
    (`examples/diagnose`). If the palette encoding changed, extend
    `BlockState::from_nbt` (alias list or a new entry shape) and add the shape
    to `tests/palette_formats.rs`; do not add a `DataVersion` branch.
-4. **Check the world layout** — if dimension directories moved, extend
+5. **Check the world layout** — if dimension directories moved, extend
    `resolve_region_dir` and `available_dimensions`.
-5. **Run the tests**:
-   - `cargo test` — includes the synthetic-palette regression tests
-     (`tests/palette_formats.rs`) and the table ordering/label tests,
+6. **Run the tests**:
+   - `cargo test --workspace` — the synthetic-palette regression tests
+     (`tests/palette_formats.rs`) and the compiled-mapping tests
+     (`src/mapping/embedded.rs`),
    - `cargo run --release --example diagnose -- <world> 0 0 2` — the
      `unknown=[...]` column must be empty for vanilla blocks,
    - `cargo run --release --example probe -- <world> <x> <z> <size>` — sanity
      check colors.
-6. **Update `README.md`** (supported versions, mapping list) and, if the
-   encoding changed, this document.
+7. **Update `README.md`** (supported versions), `data/mapping/README.md` if the
+   file layout changed, and this document if the encoding changed.
 
 ### What to watch upstream
 
