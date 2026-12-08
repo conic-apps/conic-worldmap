@@ -1,0 +1,255 @@
+{
+  "biome_keys": "names",
+  "biomes": {
+    "added": {
+      "minecraft:dappled_forest": [
+        "df6827",
+        "e68e30",
+        "375154",
+        "8c3a04"
+      ]
+    },
+    "changed": {},
+    "removed": []
+  },
+  "blocks": {
+    "added": {
+      "minecraft:black_wool_slab": {
+        "color": "141519",
+        "tint": "none"
+      },
+      "minecraft:black_wool_stairs": {
+        "color": "141519",
+        "tint": "none"
+      },
+      "minecraft:blue_wool_slab": {
+        "color": "35399d",
+        "tint": "none"
+      },
+      "minecraft:blue_wool_stairs": {
+        "color": "35399d",
+        "tint": "none"
+      },
+      "minecraft:brown_wool_slab": {
+        "color": "724728",
+        "tint": "none"
+      },
+      "minecraft:brown_wool_stairs": {
+        "color": "724728",
+        "tint": "none"
+      },
+      "minecraft:cyan_wool_slab": {
+        "color": "158991",
+        "tint": "none"
+      },
+      "minecraft:cyan_wool_stairs": {
+        "color": "158991",
+        "tint": "none"
+      },
+      "minecraft:gray_wool_slab": {
+        "color": "3e4447",
+        "tint": "none"
+      },
+      "minecraft:gray_wool_stairs": {
+        "color": "3e4447",
+        "tint": "none"
+      },
+      "minecraft:green_wool_slab": {
+        "color": "546d1b",
+        "tint": "none"
+      },
+      "minecraft:green_wool_stairs": {
+        "color": "546d1b",
+        "tint": "none"
+      },
+      "minecraft:light_blue_wool_slab": {
+        "color": "3aafd9",
+        "tint": "none"
+      },
+      "minecraft:light_blue_wool_stairs": {
+        "color": "3aafd9",
+        "tint": "none"
+      },
+      "minecraft:light_gray_wool_slab": {
+        "color": "8e8e86",
+        "tint": "none"
+      },
+      "minecraft:light_gray_wool_stairs": {
+        "color": "8e8e86",
+        "tint": "none"
+      },
+      "minecraft:lime_wool_slab": {
+        "color": "70b919",
+        "tint": "none"
+      },
+      "minecraft:lime_wool_stairs": {
+        "color": "70b919",
+        "tint": "none"
+      },
+      "minecraft:magenta_wool_slab": {
+        "color": "bd44b3",
+        "tint": "none"
+      },
+      "minecraft:magenta_wool_stairs": {
+        "color": "bd44b3",
+        "tint": "none"
+      },
+      "minecraft:orange_poplar_leaves": {
+        "color": "bc5617",
+        "tint": "none"
+      },
+      "minecraft:orange_wool_slab": {
+        "color": "f07613",
+        "tint": "none"
+      },
+      "minecraft:orange_wool_stairs": {
+        "color": "f07613",
+        "tint": "none"
+      },
+      "minecraft:pink_wool_slab": {
+        "color": "ed8dac",
+        "tint": "none"
+      },
+      "minecraft:pink_wool_stairs": {
+        "color": "ed8dac",
+        "tint": "none"
+      },
+      "minecraft:poplar_button": {
+        "color": "95897f",
+        "tint": "none"
+      },
+      "minecraft:poplar_door": {
+        "color": "978b80",
+        "tint": "none"
+      },
+      "minecraft:poplar_fence": {
+        "color": "95897f",
+        "tint": "none"
+      },
+      "minecraft:poplar_fence_gate": {
+        "color": "95897f",
+        "tint": "none"
+      },
+      "minecraft:poplar_hanging_sign": {
+        "color": "918780",
+        "tint": "none"
+      },
+      "minecraft:poplar_log": {
+        "color": "897b6a",
+        "tint": "none"
+      },
+      "minecraft:poplar_planks": {
+        "color": "95897f",
+        "tint": "none"
+      },
+      "minecraft:poplar_pressure_plate": {
+        "color": "95897f",
+        "tint": "none"
+      },
+      "minecraft:poplar_sapling": {
+        "color": "8f4f25",
+        "tint": "none"
+      },
+      "minecraft:poplar_shelf": {
+        "color": "93877e",
+        "tint": "none"
+      },
+      "minecraft:poplar_sign": {
+        "color": "8c7f74",
+        "tint": "none"
+      },
+      "minecraft:poplar_slab": {
+        "color": "95897f",
+        "tint": "none"
+      },
+      "minecraft:poplar_stairs": {
+        "color": "95897f",
+        "tint": "none"
+      },
+      "minecraft:poplar_trapdoor": {
+        "color": "94887e",
+        "tint": "none"
+      },
+      "minecraft:poplar_wall_hanging_sign": {
+        "color": "918780",
+        "tint": "none"
+      },
+      "minecraft:poplar_wall_sign": {
+        "color": "8c7f74",
+        "tint": "none"
+      },
+      "minecraft:poplar_wood": {
+        "color": "4f3c2a",
+        "tint": "none"
+      },
+      "minecraft:potted_poplar_sapling": {
+        "color": "7c4435",
+        "tint": "none"
+      },
+      "minecraft:purple_wool_slab": {
+        "color": "792aac",
+        "tint": "none"
+      },
+      "minecraft:purple_wool_stairs": {
+        "color": "792aac",
+        "tint": "none"
+      },
+      "minecraft:red_poplar_leaves": {
+        "color": "992c27",
+        "tint": "none"
+      },
+      "minecraft:red_shrub": {
+        "color": "792315",
+        "tint": "none"
+      },
+      "minecraft:red_wool_slab": {
+        "color": "a02722",
+        "tint": "none"
+      },
+      "minecraft:red_wool_stairs": {
+        "color": "a02722",
+        "tint": "none"
+      },
+      "minecraft:shelf_mushroom": {
+        "color": "cd9759",
+        "tint": "none"
+      },
+      "minecraft:straw_bed": {
+        "color": "9a801a",
+        "tint": "none"
+      },
+      "minecraft:stripped_poplar_log": {
+        "color": "978b81",
+        "tint": "none"
+      },
+      "minecraft:stripped_poplar_wood": {
+        "color": "a4988b",
+        "tint": "none"
+      },
+      "minecraft:white_wool_slab": {
+        "color": "e9ecec",
+        "tint": "none"
+      },
+      "minecraft:white_wool_stairs": {
+        "color": "e9ecec",
+        "tint": "none"
+      },
+      "minecraft:yellow_poplar_leaves": {
+        "color": "d68528",
+        "tint": "none"
+      },
+      "minecraft:yellow_wool_slab": {
+        "color": "f8c527",
+        "tint": "none"
+      },
+      "minecraft:yellow_wool_stairs": {
+        "color": "f8c527",
+        "tint": "none"
+      }
+    },
+    "changed": {},
+    "removed": []
+  },
+  "label": "26.3",
+  "min_data_version": 4998
+}

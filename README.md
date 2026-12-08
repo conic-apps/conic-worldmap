@@ -38,11 +38,16 @@ from MCA Selector.
   - 1.13–1.17 `Palette`/`BlockStates` sections,
   - 1.18+ root-level `block_states`/`biomes` sections,
   plus bit-packed long arrays and gzip/zlib/uncompressed/LZ4 compression.
-- **Biome-based coloring** — per-version color tables (block state colors,
-  property-based state masks, and grass/foliage/water/dry-foliage biome
-  tints) with vanilla `(base * tint) >> 8` tinting. Covers the 1.9–1.12
-  numeric block-id CSV, the 1.13–1.17 integer-biome-id JSON, and the 1.18+
-  namespaced-biome JSON.
+  Palette entries are decoded by shape, not by version: `{Name, Properties}`
+  (1.13–26.2), `{id, properties}` and the 26.3 default-state shorthands
+  `"id"` / `{"": id}` all go through one code path.
+- **Biome-based coloring** — per-version color tables (block state colors
+  and grass/foliage/water/dry-foliage biome tints) with vanilla
+  `(base * tint) >> 8` tinting. Covers the 1.9–1.12 numeric block-id CSV, the
+  1.13–1.17 integer-biome-id JSON, and the 1.18+ namespaced-biome JSON.
+  State colors use semantic keys (`facing=north,part=foot`), so properties
+  that do not affect the texture (e.g. `occupied` on beds) no longer block a
+  match.
 - **Top-down terrain rendering** — per-column surface scan with water-surface
   blending, slope shading and altitude shading (toggleable).
 - **RGBA output** — raw RGBA bytes, 1 block = 1 pixel.
@@ -52,7 +57,12 @@ from MCA Selector.
   regions) to keep repeated renders cheap.
 - **Version detection** — the color table is selected automatically from the
   world's DataVersion (< 1451 pre-flattening CSV, 1451–2833 legacy JSON,
-  2834+ modern JSON).
+  2834+ modern JSON). All mappings are compiled into one version timeline
+  (interned definitions, ~33 KB embedded); a world newer than the newest
+  timeline entry falls back to it.
+- **Unknown-block reporting** — `RenderResult::unknown_blocks` lists block
+  names the active color table cannot resolve (they render white), so callers
+  can warn instead of silently showing a white map.
 
 ## Usage
 
@@ -96,11 +106,15 @@ Key API:
 - `WorldMap::available_dimensions()` — namespaced ids of renderable dimensions
 - `WorldMap::spawn()` — world spawn as `(x, z)`
 - `WorldMap::render(&RenderRequest, &RenderOptions) -> RenderResult`
+- `WorldMap::color_mapping_version()` — Minecraft version label of the color
+  mapping selected for the world (e.g. `"26.3"`)
+- `WorldMap::color_table()` — the active `ColorTable` (e.g.
+  `color_table.is_known("minecraft:stone")`)
 - `RenderRequest::new(center_x, center_z, width, height)`
 - `RenderOptions { water, shading, altitude_shading }` (all default to `true`)
 
-`WorldMap::render` takes `&mut self` because rendering mutates the internal
-chunk cache.
+`WorldMap::render` takes `&self`: the internal chunk cache is synchronized, so
+several renders (e.g. map tiles) can run concurrently on one world.
 
 ## Output Format
 
@@ -110,6 +124,10 @@ chunk cache.
 - `RenderResult.pixels` is **raw RGBA bytes** in row-major order (`width *
   height * 4`). Empty air renders as `(0, 0, 0, 0)` (transparent); rendered
   terrain is fully opaque.
+- `RenderResult.unknown_blocks` is the sorted, deduplicated list of block
+  names in the rendered area that the active color table does not know. They
+  render white; an empty name is reported as `<unparsed palette entry>` and
+  means the chunk used a palette encoding this build does not understand.
 - The library returns pixel data only. Encode it as PNG/WebP yourself (see the
   `render` example, which uses the `image` crate), and implement zoom/pan in
   the caller by issuing new render requests. The library does not downsample,
@@ -151,49 +169,75 @@ The crate is split into small, single-purpose modules:
   format (`block_states`/`biomes`, palettes + packed long arrays) and the
   pre-flattening formats: 1.9–1.12 `Blocks`/`Data` sections and 1.13–1.17
   `Palette`/`BlockStates` sections, plus the chunk-level `LegacyBiomes`
-  (per-column for 1.9–1.14, per-4×4×4-cell for 1.15–1.17).
+  (per-column for 1.9–1.14, per-4×4×4-cell for 1.15–1.17). Palette entries are
+  decoded by shape with key aliases, so 1.13–26.3 encodings share one path.
 - **`level`** — `level.dat` parsing into `LevelInfo` (DataVersion, spawn,
   name, game type, version), handling both the legacy `SpawnX`/`SpawnZ` and
   the 26.x `spawn.pos` format.
-- **`color`** — parses the per-version color mapping into a `ColorTable`:
-  namespaced-block JSON with base64-encoded Java `BitSet` state masks,
-  pre-flattening block-id/biome CSVs, and integer-biome-id JSON, resolving a
-  block into a `BlockDef` (base color + `TintKind`) plus biome tint colors.
+- **`color`** — the dependency-free color model: `ColorTable` resolves a
+  block name + properties into a `BlockDef` (base color + `TintKind`) and a
+  biome into tint colors. State matching is semantic (sorted property sets),
+  and the model imports no serialization or file-system code.
+- **`mapping`** — adapters that produce the model: `json` (MCA Selector
+  color JSON, also backing the public `ColorTable::load*` constructors),
+  `csv` (1.9–1.12 block/biome CSVs), and `embedded` (version selection and
+  materialization of the compiled mapping blob).
 - **`render`** — the renderer: iterates chunks, scans each block column
   top-down for the first non-transparent block, applies biome tinting, tracks
   water depth, and runs the shade pass (water blend + slope/altitude shading).
 - **`cache`** — an LRU cache over parsed chunks, keyed by region and indexed
-  by chunk position, so panning renders reuse already-decoded chunks.
+  by chunk position, so panning renders reuse already-decoded chunks. Cached
+  section colors carry the mapping's identity, so a cache shared across
+  mapping tables cannot return stale colors.
 
-Color mapping data is embedded at compile time in `src/mapping/`:
+Color mapping data lives in `data/mapping/` and is compiled into
+`src/mapping/mapping.bin.zlib`:
 
-- `java_1_9/colors.csv`, `java_1_9/biome_colors.csv` (1.9–1.12)
-- `java_1_13/colors_17w47a.json`, `java_1_14/colors_18w43a.json`,
-  `java_1_15/colors_19w34a.json`, `java_1_16/colors_20w06a.json`,
-  `java_1_17/colors_20w45a.json` (1.13–1.17)
-- `java_1_18/colors_21w37a.json`, `java_1_19/colors_22w11a.json`,
-  `java_1_20/colors_23w12a.json`, `java_1_21/colors_24w18a.json`,
-  `java_1_21/colors_25w32a.json`, `java_26/colors_26.{1,2,3}-snapshot-1.json`
-  (1.18+)
-- `color_properties.json`
+- `versions/1.13.json` … `versions/26.3.json` — canonical per-version deltas,
+  reviewable as diffs (the previous per-version JSONs, ~1.3 MB, are no longer
+  embedded),
+- `color_properties.json` — transparent/water/foliage lists,
+- `pre_flattening/colors.csv`, `pre_flattening/biome_colors.csv` — 1.9–1.12.
+
+The compiled blob interns definitions and stores each block/biome as a version
+timeline (~33 KB compressed). Regenerate with:
+
+```sh
+cargo run -p mapping-gen -- --check --data data/mapping --blob src/mapping/mapping.bin.zlib
+```
+
+See [`data/mapping/README.md`](data/mapping/README.md) and
+[`docs/mapping-data.md`](docs/mapping-data.md).
 
 ## Supported Versions
 
-- **Chunk parsing:** Minecraft 1.9 through 26.x, detected structurally:
+- **Chunk parsing:** Minecraft 1.9 through 26.3, detected structurally:
   - 1.9–1.12 — `Level.Sections` with `Blocks`/`Data` byte arrays,
   - 1.13–1.17 — `Level.Sections` with `Palette`/`BlockStates`,
-  - 1.18+ — root-level `block_states`/`biomes` compounds (the format that is
-    still current through 26.x).
-- **Color tables**, keyed by minimum DataVersion:
+  - 1.18–26.2 — root-level `block_states`/`biomes` with `{Name, Properties}`
+    palette entries,
+  - 26.3 — same layout, but palette entries are `{id, properties}`, and a
+    block in its default state is stored as a bare id string (or `{"": id}`
+    in a mixed-state palette). The packed `data` long arrays and biomes are
+    unchanged.
+- **Color mappings**, keyed by minimum DataVersion:
   - `< 1451` (1.9–1.12) — the pre-flattening block-id + biome CSVs,
-  - `1451–2833` (1.13–1.17) — JSON with integer biome-id tints,
-  - `>= 2834` (1.18 through 26.3 snapshots) — JSON with namespaced biome
-    tints. The table with the highest `min <= world DataVersion` is selected;
-    a DataVersion above the newest table falls back to the newest table.
+  - `1451–2833` (1.13–1.17) — integer biome-id tints,
+  - `>= 2834` (1.18 through 26.3) — namespaced biome tints.
+
+  Mappings are canonical per-version deltas compiled into one timeline; the
+  newest entry whose `min_data_version` is not above the world's is selected.
+  A DataVersion above the newest entry falls back to it.
 - **World layouts:** legacy `<world>/region` and 1.21.6+
   `<world>/dimensions/<namespace>/<name>/region`.
 - **Dimensions:** any dimension with a region directory. Legacy worlds only
   have an overworld; opening any other dimension on a legacy world fails.
+
+See [`docs/version-support.md`](docs/version-support.md) for how chunk
+encodings, world layouts and color mappings are decoupled, the checklist for
+adding a new Minecraft version, and [`docs/mapping-data.md`](docs/mapping-data.md)
+for the mapping model and the draft external-palette (mod/resource-pack)
+contract.
 
 ## Preview
 
@@ -215,7 +259,13 @@ A 1024×1024 render of a test world, produced by conic-worldmap:
 - **No entity, light, cave, slime-chunk or structure rendering.**
 - **Blocks absent from the color table render white** (modern) or **black**
   (pre-flattening), e.g. blocks added after the embedded table for the
-  world's version.
+  world's version. They are listed in `RenderResult::unknown_blocks`; render
+  a world from an unknown/newer version and check that list before trusting
+  the preview.
+- **26.3 default-state shorthands carry no properties.** Blocks with
+  state-level colors (112 of them, e.g. beds/candles/crops) therefore use the
+  mapping's `default` color when the state is omitted. Exact per-state parity
+  would need an embedded per-version default-state table.
 - **Water handling is a top-down approximation** (waterlogged blocks, depth
   blending and surface shading as in MCA Selector's `shade` pass), not a
   faithful volumetric water model.

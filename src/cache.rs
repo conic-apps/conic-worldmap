@@ -19,14 +19,19 @@ use crate::error::WorldError;
 use crate::nbt;
 use crate::region::{self, RegionPos};
 
+/// Resolved palette colors for every section of one chunk.
+type SectionDefs = Arc<Vec<Vec<BlockDef>>>;
+
 /// A lazily populated set of chunks belonging to one region file.
 #[derive(Debug)]
 struct RegionEntry {
     /// One slot per chunk index (z*32 + x), `None` = empty or failed.
     chunks: Vec<Option<Arc<Chunk>>>,
     /// Resolved block-palette colors, one `Vec<BlockDef>` per section, kept
-    /// in lockstep with `chunks` so both are evicted together.
-    defs: Vec<Option<Arc<Vec<Vec<BlockDef>>>>>,
+    /// in lockstep with `chunks` so both are evicted together. The stored
+    /// table id invalidates the colors when a different [`ColorTable`] is used
+    /// with the same cache (e.g. a world opened with an overlay).
+    defs: Vec<Option<(u64, SectionDefs)>>,
     /// Number of populated chunk slots.
     loaded: usize,
 }
@@ -42,7 +47,7 @@ impl RegionEntry {
 }
 
 /// A loaded chunk together with its resolved block-palette colors.
-type ResolvedChunk = (Arc<Chunk>, Arc<Vec<Vec<BlockDef>>>);
+type ResolvedChunk = (Arc<Chunk>, SectionDefs);
 
 /// LRU cache over [`Chunk`]s grouped by region.
 ///
@@ -131,13 +136,17 @@ impl RegionCache {
             .entries
             .get(&region)
             .and_then(|entry| entry.chunks[index].clone())?;
+        let table_id = table.id();
         let defs = {
             let entry = state.entries.get_mut(&region).unwrap();
-            if entry.defs[index].is_none() {
-                let defs = resolve_sections(&chunk, table);
-                entry.defs[index] = Some(Arc::new(defs));
+            match &entry.defs[index] {
+                Some((cached_id, defs)) if *cached_id == table_id => defs.clone(),
+                _ => {
+                    let defs = Arc::new(resolve_sections(&chunk, table));
+                    entry.defs[index] = Some((table_id, defs.clone()));
+                    defs
+                }
             }
-            entry.defs[index].clone().unwrap()
         };
         Some((chunk, defs))
     }

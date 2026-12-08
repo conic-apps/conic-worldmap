@@ -1,0 +1,32 @@
+{
+  "biome_keys": "ids",
+  "biomes": {
+    "added": {},
+    "changed": {},
+    "removed": []
+  },
+  "blocks": {
+    "added": {
+      "minecraft:bee_nest": {
+        "color": "caa04a",
+        "tint": "none"
+      },
+      "minecraft:beehive": {
+        "color": "b4925a",
+        "tint": "none"
+      },
+      "minecraft:honey_block": {
+        "color": "fbb934",
+        "tint": "none"
+      },
+      "minecraft:honeycomb_block": {
+        "color": "e5941d",
+        "tint": "none"
+      }
+    },
+    "changed": {},
+    "removed": []
+  },
+  "label": "1.15",
+  "min_data_version": 2200
+}

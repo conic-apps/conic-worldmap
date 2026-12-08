@@ -7,6 +7,11 @@
 //!   `Palette`/`BlockStates` plus chunk-level `Level.Biomes` integer ids),
 //! - `ChunkRenderer_15w32a` for 1.9-1.12 (`Level.Sections` with `Blocks`/
 //!   `Data` byte arrays and numeric block ids).
+//!
+//! Palette entries are decoded by shape rather than by DataVersion, so every
+//! encoding Minecraft has shipped since 1.13 is accepted by one code path:
+//! `{Name, Properties}` (1.13-26.2), `{id, properties}` and the default-state
+//! shorthands `"id"` / `{"": id}` (26.3+, see [`BlockState::from_nbt`]).
 
 use crate::error::WorldError;
 use crate::nbt::Nbt;
@@ -57,15 +62,40 @@ pub struct BlockState {
     pub properties: Vec<(String, String)>,
 }
 
+/// Key aliases for the block id inside a palette entry. 1.13-26.2 used
+/// `Name`; 26.3 renamed it to `id`, and a default-state block that shares a
+/// mixed list is wrapped as `{"": id}` (NBT lists are homogeneous).
+const PALETTE_NAME_KEYS: &[&str] = &["Name", "id", ""];
+/// Key aliases for the block properties compound (`Properties` -> `properties`
+/// in 26.3).
+const PALETTE_PROPERTY_KEYS: &[&str] = &["Properties", "properties"];
+
 impl BlockState {
-    fn from_nbt(compound: &Nbt) -> BlockState {
-        let name = compound
-            .get("Name")
-            .and_then(|n| n.as_str())
+    /// Decodes one `block_states.palette` / `Palette` entry.
+    ///
+    /// Accepted encodings:
+    /// - `{"Name": id, "Properties": {...}}` (1.13-26.2),
+    /// - `{"id": id, "properties": {...}}` (26.3, blocks with stored state),
+    /// - `{"": id}` (26.3, default-state block in a mixed-state palette),
+    /// - `"id"` (26.3, section where every block is in its default state).
+    fn from_nbt(tag: &Nbt) -> BlockState {
+        // 26.3 shorthand: a bare block id means "the block's default state".
+        if let Some(name) = tag.as_str() {
+            return BlockState {
+                name: name.to_string(),
+                properties: Vec::new(),
+            };
+        }
+        let name = PALETTE_NAME_KEYS
+            .iter()
+            .find_map(|key| tag.get(key).and_then(|n| n.as_str()))
             .unwrap_or("")
             .to_string();
         let mut properties = Vec::new();
-        if let Some(fields) = compound.get("Properties").and_then(|p| p.as_compound()) {
+        let fields = PALETTE_PROPERTY_KEYS
+            .iter()
+            .find_map(|key| tag.get(key).and_then(|p| p.as_compound()));
+        if let Some(fields) = fields {
             for (key, value) in fields {
                 if let Some(value) = value.as_str() {
                     properties.push((key.clone(), value.to_string()));
@@ -261,6 +291,24 @@ impl Section {
     }
 }
 
+/// A block reference independent of the era's section storage.
+#[derive(Debug, Clone, Copy)]
+pub enum BlockRef<'a> {
+    /// 1.13+: palette index and the decoded palette entry.
+    Palette(usize, &'a BlockState),
+    /// 1.9-1.12: `(block_id << 4) | data`.
+    Legacy(u16),
+}
+
+/// A biome reference independent of where the chunk stores biomes.
+#[derive(Debug, Clone, Copy)]
+pub enum BiomeRef<'a> {
+    /// 1.18+: namespaced biome palette entry.
+    Palette(&'a str),
+    /// 1.9-1.17: numeric biome id.
+    LegacyId(u8),
+}
+
 /// A parsed chunk, ready for rendering.
 #[derive(Debug, Clone)]
 pub struct Chunk {
@@ -355,6 +403,52 @@ impl Chunk {
     /// Height (in blocks) of the top of the topmost section.
     pub fn top_y(&self) -> i32 {
         self.y_min * 16 + self.sections.len() as i32 * 16
+    }
+
+    /// Whether a section can contribute any blocks. Empty sections are
+    /// skipped by the renderer regardless of the storage era.
+    pub fn section_has_content(&self, section: &Section) -> bool {
+        !section.block_palette.is_empty() || !section.blocks.is_empty()
+    }
+
+    /// Resolves a block position to its storage reference. This is the single
+    /// place that knows how the era stores blocks; the renderer only matches
+    /// on the returned reference.
+    pub fn block_ref<'a>(
+        &self,
+        section: &'a Section,
+        x: usize,
+        y: usize,
+        z: usize,
+    ) -> Option<BlockRef<'a>> {
+        if let Some(key) = section.legacy_block_id(x, y, z) {
+            return Some(BlockRef::Legacy(key));
+        }
+        let index = section.block_palette_index(x, y, z)?;
+        let state = section.block_palette.get(index)?;
+        Some(BlockRef::Palette(index, state))
+    }
+
+    /// Resolves the biome at a local block position (`y_abs` is the absolute
+    /// block height, needed for the 1.15-1.17 4x4x4 biome grid).
+    pub fn biome_ref<'a>(
+        &self,
+        section: &'a Section,
+        x: usize,
+        y: usize,
+        z: usize,
+        y_abs: i32,
+    ) -> Option<BiomeRef<'a>> {
+        if !section.biome_palette.is_empty() {
+            let index = section.biome_palette_index(x, y, z)?;
+            return section
+                .biome_palette
+                .get(index)
+                .map(|name| BiomeRef::Palette(name.as_str()));
+        }
+        self.legacy_biomes
+            .as_ref()
+            .map(|biomes| BiomeRef::LegacyId(biomes.biome_id(x, z, y_abs)))
     }
 }
 
@@ -583,5 +677,71 @@ mod tests {
         assert_eq!(chunk.format, ChunkFormat::Modern);
         assert_eq!(chunk.y_min, -4);
         assert_eq!(chunk.sections.len(), 1);
+    }
+
+    fn modern_chunk(palette: Nbt) -> Nbt {
+        Nbt::Compound(vec![
+            ("xPos".into(), Nbt::Int(0)),
+            ("zPos".into(), Nbt::Int(0)),
+            ("yPos".into(), Nbt::Int(0)),
+            (
+                "sections".into(),
+                Nbt::List(vec![Nbt::Compound(vec![
+                    ("Y".into(), Nbt::Int(0)),
+                    (
+                        "block_states".into(),
+                        Nbt::Compound(vec![("palette".into(), palette)]),
+                    ),
+                ])]),
+            ),
+        ])
+    }
+
+    #[test]
+    fn parses_26_3_string_palette() {
+        // 26.3: every block in the section is in its default state, so the
+        // palette is a plain list of block ids.
+        let root = modern_chunk(Nbt::List(vec![
+            Nbt::String("minecraft:air".into()),
+            Nbt::String("minecraft:stone".into()),
+        ]));
+        let chunk = Chunk::parse(&root).unwrap();
+        let palette = &chunk.sections[0].block_palette;
+        assert_eq!(palette[0].name, "minecraft:air");
+        assert_eq!(palette[1].name, "minecraft:stone");
+        assert!(palette[1].properties.is_empty());
+    }
+
+    #[test]
+    fn parses_26_3_wrapped_default_state() {
+        // 26.3: default-state block in a mixed palette is wrapped as
+        // `{"": id}` because NBT lists are homogeneous.
+        let root = modern_chunk(Nbt::List(vec![Nbt::Compound(vec![(
+            "".into(),
+            Nbt::String("minecraft:oak_stairs".into()),
+        )])]));
+        let chunk = Chunk::parse(&root).unwrap();
+        let entry = &chunk.sections[0].block_palette[0];
+        assert_eq!(entry.name, "minecraft:oak_stairs");
+        assert!(entry.properties.is_empty());
+    }
+
+    #[test]
+    fn parses_26_3_id_and_properties() {
+        // 26.3: blocks with a stored state use `id`/`properties`.
+        let root = modern_chunk(Nbt::List(vec![Nbt::Compound(vec![
+            ("id".into(), Nbt::String("minecraft:oak_log".into())),
+            (
+                "properties".into(),
+                Nbt::Compound(vec![("axis".into(), Nbt::String("x".into()))]),
+            ),
+        ])]));
+        let chunk = Chunk::parse(&root).unwrap();
+        let entry = &chunk.sections[0].block_palette[0];
+        assert_eq!(entry.name, "minecraft:oak_log");
+        assert_eq!(
+            entry.properties,
+            vec![("axis".to_string(), "x".to_string())]
+        );
     }
 }
