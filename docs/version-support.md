@@ -22,7 +22,13 @@ Detected by shape (`Chunk::parse`):
 | 1.9–1.12 | `Level.Sections` | none: `Blocks[]` + `Data[]` byte arrays |
 | 1.13–1.17 | `Level.Sections` | `Palette` + `BlockStates`, `{Name, Properties}` |
 | 1.18–26.2 | root `sections[]` | `block_states.palette`, `{Name, Properties}` |
-| 26.3+ | root `sections[]` | `block_states.palette`, `{id, properties}`, plus default-state shorthands |
+| 26.3 | root `sections[]` | `block_states.palette`, `{id, properties}`, plus default-state shorthands |
+| 26.4+ | root `sections[]` | same block palette; biomes per block instead of per 4×4×4 cell |
+
+Biomes have their own container per section: one entry per 4×4×4 cell (64
+entries) up to 26.3, and one per block (4096 entries) from 26.4 on. The bit
+width comes from the palette size and the packed length then identifies the
+grid, so both layouts share one decode path (`Section::biome_palette_index`).
 
 Palette entries are decoded in `BlockState::from_nbt` by testing the entry's
 shape and a small alias list, not by version:
@@ -101,7 +107,9 @@ in `RenderResult::unknown_blocks`.
 4. **Check the chunk encoding** against a world saved by the new version
    (`examples/diagnose`). If the palette encoding changed, extend
    `BlockState::from_nbt` (alias list or a new entry shape) and add the shape
-   to `tests/palette_formats.rs`; do not add a `DataVersion` branch.
+   to `tests/palette_formats.rs`; do not add a `DataVersion` branch. Also check
+   the biome container's cell size: a change there is a new grid in
+   `Section::biome_palette_index`, not a new parser.
 5. **Check the world layout** — if dimension directories moved, extend
    `resolve_region_dir` and `available_dimensions`.
 6. **Run the tests**:

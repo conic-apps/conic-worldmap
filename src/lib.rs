@@ -32,6 +32,23 @@ pub use error::WorldError;
 pub use level::LevelInfo;
 pub use render::{RenderOptions, RenderRequest, RenderResult, UNPARSED_PALETTE_ENTRY};
 
+/// The oldest world `DataVersion` this build was checked against: Minecraft
+/// 1.9, where sections replaced the chunk-wide block array.
+pub const MIN_DATA_VERSION: i32 = 169;
+
+/// The newest world `DataVersion` this build was checked against: Minecraft
+/// 26.4.
+pub const MAX_DATA_VERSION: i32 = 5136;
+
+/// Whether a world saved with `data_version` has a layout this build knows.
+///
+/// Newer worlds are not attempted: the section encoding has changed with
+/// every few releases, and a caller that would rather show "unsupported" than
+/// a wrong map can ask first.
+pub fn supports_data_version(data_version: i32) -> bool {
+    (MIN_DATA_VERSION..=MAX_DATA_VERSION).contains(&data_version)
+}
+
 use std::path::{Path, PathBuf};
 
 use mapping::embedded;
@@ -191,5 +208,18 @@ fn resolve_region_dir(world_dir: &Path, dimension: &str) -> Result<PathBuf, Worl
         Err(WorldError::Unsupported(format!(
             "dimension {dimension} not found in world"
         )))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn data_version_window_covers_1_9_through_26_4() {
+        assert!(!supports_data_version(MIN_DATA_VERSION - 1));
+        assert!(supports_data_version(MIN_DATA_VERSION));
+        assert!(supports_data_version(MAX_DATA_VERSION));
+        assert!(!supports_data_version(MAX_DATA_VERSION + 1));
     }
 }

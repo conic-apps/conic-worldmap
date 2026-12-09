@@ -225,8 +225,20 @@ impl Section {
 
     /// Number of bits per biome index (0 = single-entry palette).
     fn biome_bits(&self) -> usize {
-        // Java: data.length (bytes) >> 3 == number of longs.
-        self.biome_data.len()
+        // Java derives the width from the palette size; the packed array then
+        // grows with it, so the length alone cannot be read as the width.
+        match self.biome_palette.len() {
+            0 | 1 => 0,
+            len => (len - 1).ilog2() as usize + 1,
+        }
+    }
+
+    /// Whether this section stores one biome per block rather than one per
+    /// 4x4x4 cell. The palette fixes the bit width and the packed length is a
+    /// multiple of it, so the number of cells says which grid it is (26.4+
+    /// stores per-block biomes).
+    fn biomes_per_block(&self, bits: usize) -> bool {
+        self.biome_data.len() * (64 / bits) >= 4096
     }
 
     /// Index into the block palette for a block at local coords.
@@ -251,8 +263,7 @@ impl Section {
         Some(palette_index as usize)
     }
 
-    /// Index into the biome palette for the 4x4x4 biome cell containing
-    /// block coords (x, y, z).
+    /// Index into the biome palette for the biome at block coords (x, y, z).
     pub fn biome_palette_index(&self, x: usize, y: usize, z: usize) -> Option<usize> {
         if self.biome_palette.is_empty() {
             return None;
@@ -261,9 +272,14 @@ impl Section {
         if bits == 0 {
             return Some(0);
         }
-        let clean = (2u64 << (bits - 1)) - 1;
+        let per_block = self.biomes_per_block(bits);
+        let clean = u64::MAX >> (64 - bits);
         let indexes_per_long = 64 / bits;
-        let index = ((y >> 2) & 0xF) * 16 + ((z >> 2) & 0xF) * 4 + ((x >> 2) & 0xF);
+        let index = if per_block {
+            y * 256 + z * 16 + x
+        } else {
+            ((y >> 2) & 0xF) * 16 + ((z >> 2) & 0xF) * 4 + ((x >> 2) & 0xF)
+        };
         let long_index = index / indexes_per_long;
         let start_bit = (index % indexes_per_long) * bits;
         let value = self.biome_data.get(long_index)?;
@@ -431,6 +447,9 @@ impl Chunk {
 
     /// Resolves the biome at a local block position (`y_abs` is the absolute
     /// block height, needed for the 1.15-1.17 4x4x4 biome grid).
+    ///
+    /// Modern sections store one biome per 4x4x4 cell up to 26.3 and one per
+    /// block from 26.4 on; [`Section::biome_palette_index`] handles both.
     pub fn biome_ref<'a>(
         &self,
         section: &'a Section,
@@ -743,5 +762,92 @@ mod tests {
             entry.properties,
             vec![("axis".to_string(), "x".to_string())]
         );
+    }
+
+    /// Packs palette indices per long, LSB-first and without crossing a long
+    /// boundary, which is the layout section containers use.
+    fn pack_indices(values: &[(usize, u64)], bits: usize, longs: usize) -> Nbt {
+        let per_long = 64 / bits;
+        let mut data = vec![0i64; longs];
+        for (index, value) in values {
+            let long = index / per_long;
+            let offset = (index % per_long) * bits;
+            data[long] |= (*value << offset) as i64;
+        }
+        Nbt::LongArray(data)
+    }
+
+    fn modern_with_biomes(biome_palette: Vec<&str>, biome_data: Nbt) -> Nbt {
+        Nbt::Compound(vec![
+            ("xPos".into(), Nbt::Int(0)),
+            ("zPos".into(), Nbt::Int(0)),
+            ("yPos".into(), Nbt::Int(0)),
+            (
+                "sections".into(),
+                Nbt::List(vec![Nbt::Compound(vec![
+                    ("Y".into(), Nbt::Int(0)),
+                    (
+                        "block_states".into(),
+                        Nbt::Compound(vec![(
+                            "palette".into(),
+                            Nbt::List(vec![name("minecraft:stone")]),
+                        )]),
+                    ),
+                    (
+                        "biomes".into(),
+                        Nbt::Compound(vec![
+                            (
+                                "palette".into(),
+                                Nbt::List(
+                                    biome_palette
+                                        .into_iter()
+                                        .map(|biome| Nbt::String(biome.into()))
+                                        .collect(),
+                                ),
+                            ),
+                            ("data".into(), biome_data),
+                        ]),
+                    ),
+                ])]),
+            ),
+        ])
+    }
+
+    #[test]
+    fn maps_4x4x4_biome_cells() {
+        // 1.18-26.3: 64 cells per section, so a 3-entry palette (2 bits) is
+        // packed into 2 longs.
+        let root = modern_with_biomes(
+            vec![
+                "minecraft:plains",
+                "minecraft:dripstone_caves",
+                "minecraft:snowy_taiga",
+            ],
+            pack_indices(&[(0, 2), (21, 1)], 2, 2),
+        );
+        let section = &Chunk::parse(&root).unwrap().sections[0];
+        assert_eq!(section.biome_palette_index(0, 0, 0), Some(2));
+        // Cell 21 at 4-block resolution: (x=1, y=1, z=1).
+        assert_eq!(section.biome_palette_index(5, 6, 7), Some(1));
+        assert_eq!(section.biome_palette_index(3, 2, 1), Some(2));
+    }
+
+    #[test]
+    fn maps_per_block_biomes() {
+        // 26.4: one biome per block, 4096 entries, so the same 2-bit width is
+        // packed into 128 longs rather than 2.
+        let root = modern_with_biomes(
+            vec![
+                "minecraft:plains",
+                "minecraft:dripstone_caves",
+                "minecraft:snowy_taiga",
+            ],
+            pack_indices(&[(0, 1), (3 * 256 + 2 * 16 + 1, 2)], 2, 128),
+        );
+        let section = &Chunk::parse(&root).unwrap().sections[0];
+        assert_eq!(section.biome_palette_index(0, 0, 0), Some(1));
+        // (1, 3, 2) now has its own entry instead of sharing cell (0, 0, 0).
+        assert_eq!(section.biome_palette_index(1, 3, 2), Some(2));
+        assert_eq!(section.biome_palette_index(2, 3, 2), Some(0));
     }
 }
