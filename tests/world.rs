@@ -73,6 +73,7 @@ fn renders_without_water_and_shading() {
                 water: false,
                 shading: false,
                 altitude_shading: false,
+                ..Default::default()
             },
         )
         .unwrap();

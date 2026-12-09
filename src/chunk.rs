@@ -56,7 +56,7 @@ impl LegacyBiomes {
 }
 
 /// A single block state: block id + its properties.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct BlockState {
     pub name: String,
     pub properties: Vec<(String, String)>,

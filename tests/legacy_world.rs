@@ -195,6 +195,7 @@ fn render_16x16(world: &mut WorldMap) -> Vec<u8> {
                 water: true,
                 shading: false,
                 altitude_shading: false,
+                ..Default::default()
             },
         )
         .unwrap();

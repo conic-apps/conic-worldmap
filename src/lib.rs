@@ -14,10 +14,38 @@
 //!     .unwrap();
 //! assert_eq!(result.pixels.len(), 512 * 512 * 4);
 //! ```
+//!
+//! Rendering is not the only thing a world save is good for. Turn on
+//! [`RenderOptions::columns`] to get a [`ColumnData`] alongside the pixels, or
+//! ask for a single position with [`WorldMap::column`]:
+//!
+//! ```no_run
+//! use conic_worldmap::{RenderOptions, RenderRequest, WorldMap};
+//!
+//! let world = WorldMap::open("world").unwrap();
+//! let (sx, sz) = world.spawn();
+//! let result = world
+//!     .render(
+//!         &RenderRequest::new(sx, sz, 64, 64),
+//!         &RenderOptions {
+//!             columns: true,
+//!             ..Default::default()
+//!         },
+//!     )
+//!     .unwrap();
+//! let columns = result.columns.as_ref().unwrap();
+//! let column = columns.column(sx, sz).unwrap();
+//! println!("surface y {:?}, biome {:?}", column.surface_y, column.biome);
+//!
+//! if let Some(column) = world.column(sx, sz) {
+//!     println!("the same column, without rendering: {:?}", column.top_y);
+//! }
+//! ```
 
 mod cache;
 mod chunk;
 mod color;
+mod column;
 mod error;
 mod level;
 mod mapping;
@@ -26,8 +54,9 @@ mod region;
 mod render;
 
 pub use cache::RegionCache;
-pub use chunk::{Chunk, ChunkFormat};
+pub use chunk::{BlockState, Chunk, ChunkFormat};
 pub use color::{BiomeDef, BlockDef, ColorTable, TintKind, UNKNOWN_BIOME};
+pub use column::{Column, ColumnData, ColumnInfo};
 pub use error::WorldError;
 pub use level::LevelInfo;
 pub use render::{RenderOptions, RenderRequest, RenderResult, UNPARSED_PALETTE_ENTRY};
@@ -174,6 +203,9 @@ impl WorldMap {
 
     /// Renders the requested rectangle into an RGBA buffer.
     ///
+    /// Set [`RenderOptions::columns`] to also get per-column heights, water
+    /// and biome data in [`RenderResult::columns`].
+    ///
     /// Thread-safe: multiple renders can run concurrently on the same world.
     pub fn render(
         &self,
@@ -181,6 +213,24 @@ impl WorldMap {
         options: &RenderOptions,
     ) -> Result<RenderResult, WorldError> {
         render::render(&self.cache, self.mapping.table.as_ref(), request, options)
+    }
+
+    /// The block column at world position `(x, z)`: surface/floor heights, the
+    /// height map value, water depth, biome and surface block.
+    ///
+    /// Answers the same question a render answers per pixel, without rendering
+    /// a rectangle. `None` means the chunk holding `(x, z)` is missing or
+    /// unreadable, exactly like the blank pixels a render leaves there; a
+    /// column that exists but is empty air is reported as `Some`.
+    ///
+    /// Thread-safe, and shares the chunk cache with [`WorldMap::render`].
+    pub fn column(&self, x: i32, z: i32) -> Option<ColumnInfo> {
+        let table = self.mapping.table.as_ref();
+        let (chunk, defs) = self.cache.chunk_resolved(x >> 4, z >> 4, table)?;
+        let bx = (x & 0x0F) as usize;
+        let bz = (z & 0x0F) as usize;
+        let scanned = column::scan(&chunk, &defs, table, bx, bz);
+        Some(ColumnInfo::from_scan(x, z, &scanned))
     }
 }
 

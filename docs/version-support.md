@@ -45,7 +45,11 @@ rather than a new parser or a new `ChunkFormat`.
 
 The renderer itself never branches on the storage era: `Chunk::block_ref` and
 `Chunk::biome_ref` turn either storage into a small reference enum
-(`Palette`/`Legacy`), so a new era only touches `chunk`.
+(`Palette`/`Legacy`), so a new era only touches `chunk`. `column::scan` is the
+single top-down column walk both the renderer and the column API use, and it
+reports era-specific identities as-is: `biome` (namespaced, 1.18+) or
+`legacy_biome` (numeric id, 1.9-1.17), `block` (palette entry, 1.13+) or
+`legacy_block` (`(block_id << 4) | data`, 1.9-1.12).
 
 Anything the decoder still cannot resolve is *reported*, never silently
 treated as white terrain:

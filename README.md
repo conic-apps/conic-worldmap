@@ -49,6 +49,10 @@ The renderer logic is a port of MCA Selector's `ChunkRenderer_21w43a` and its po
 - **Unknown-block reporting** — `RenderResult::unknown_blocks` lists block names the active color
   table cannot resolve (they render white), so callers can warn instead of silently showing a white
   map.
+- **Per-column world data** — besides pixels, ask for what is under them:
+  `WorldMap::column(x, z)` answers one position, `RenderOptions::columns` fills
+  `RenderResult::columns` for a whole rectangle. Each column reports its surface/floor height, its
+  height map value (transparent blocks included), water depth, biome and surface block state.
 
 ## Usage
 
@@ -56,7 +60,7 @@ Add the dependency:
 
 ```toml
 [dependencies]
-conic-worldmap = "0.2"
+conic-worldmap = "0.3"
 ```
 
 Open a world, request a rectangle around the spawn point, and read the RGBA bytes:
@@ -85,6 +89,37 @@ let result = world
 // result.pixels: RGBA, 1024 * 1024 * 4 bytes, 1 block = 1 pixel.
 ```
 
+Get the data behind a pixel, either for one position or for a whole render:
+
+```rust
+use conic_worldmap::{RenderOptions, RenderRequest, WorldMap};
+
+let world = WorldMap::open("saves/MyWorld").expect("failed to open world");
+
+// One position (a hover tooltip, a route start, ...): no bitmap is rendered.
+if let Some(column) = world.column(0, 0) {
+    println!(
+        "surface y {:?}, floor y {:?}, water depth {}, biome {:?}, block {:?}",
+        column.surface_y, column.floor_y, column.water_depth, column.biome, column.block
+    );
+}
+
+// The same data for every pixel of a render.
+let result = world
+    .render(
+        &RenderRequest::new(0, 0, 512, 512),
+        &RenderOptions {
+            columns: true,
+            ..Default::default()
+        },
+    )
+    .expect("render failed");
+let columns = result.columns.as_ref().expect("columns were requested");
+for column in columns.columns() {
+    let _ = (column.x, column.z, column.top_y, column.water);
+}
+```
+
 Key API:
 
 - `WorldMap::open(world_dir)` / `WorldMap::open_dimension(world_dir, dimension)`
@@ -96,7 +131,16 @@ Key API:
 - `WorldMap::color_table()` — the active `ColorTable` (e.g.
   `color_table.is_known("minecraft:stone")`)
 - `RenderRequest::new(center_x, center_z, width, height)`
-- `RenderOptions { water, shading, altitude_shading }` (all default to `true`)
+- `RenderOptions { water, shading, altitude_shading, columns }` (`water`, `shading` and
+  `altitude_shading` default to `true`, `columns` to `false`)
+- `RenderResult::columns: Option<ColumnData>` — per-column data, present when `RenderOptions::columns`
+  is set
+- `WorldMap::column(x, z) -> Option<ColumnInfo>` — the same data for a single position, without
+  rendering (`None` = no chunk there)
+- `ColumnData::{width, height, origin_x, origin_z, column, columns, biomes, blocks}` — grid access
+  by world coordinates, iteration, and the distinct biomes/surface blocks of the rectangle
+- `Column` / `ColumnInfo` fields: `top_y`, `surface_y`, `floor_y`, `water_depth`, `water`, `biome`,
+  `legacy_biome`, `block`, `legacy_block`
 
 `WorldMap::render` takes `&self`: the internal chunk cache is synchronized, so several renders (e.g.
 map tiles) can run concurrently on one world.
@@ -115,9 +159,31 @@ map tiles) can run concurrently on one world.
   which uses the `image` crate), and implement zoom/pan in the caller by issuing new render
   requests. The library does not downsample, so rendering an entire large world is a large buffer.
 
+### Column data
+
+`RenderResult::columns` and `WorldMap::column` describe one block column each, in world block
+coordinates:
+
+- `top_y` — highest y holding any non-air block, **transparent blocks included** (glass, leaves,
+  water): the height map value. `None` for a column that is all air.
+- `surface_y` — y of the block whose color the map shows. On a lake that is the water surface, on dry
+  land the block itself. `None` when the column renders as empty air.
+- `floor_y` — y of the terrain top under any water; equal to `surface_y` on dry land.
+- `water_depth` — water blocks between the surface and the floor (`0` on dry land).
+- `water` — whether the surface is water (a water block, or a waterlogged block whose water fills
+  the block itself, in which case `water_depth` stays `0`).
+- `biome` — namespaced biome id at the surface (1.18+ worlds); `legacy_biome` — numeric biome id
+  (1.9-1.17 worlds, which store ids instead of names).
+- `block` — surface block state, e.g. `minecraft:oak_stairs[facing=north]` (1.13+ worlds);
+  `legacy_block` — `(block_id << 4) | data` (1.9-1.12 worlds, which store numeric ids).
+
+`ColumnData` is row-major and 1:1 with the pixels of the same render; `ColumnData::column(x, z)`
+accepts world coordinates. Biome names and block states are interned into per-render palettes, so a
+column costs 24 bytes (24 MB for a 1024x1024 render), which is why the data is opt-in.
+
 ## Command-line Examples
 
-The `examples/` directory ships four runnable tools:
+The `examples/` directory ships five runnable tools:
 
 - **`render`** — render one rectangle of one world to a PNG:
   ```
@@ -136,6 +202,11 @@ The `examples/` directory ships four runnable tools:
   worlds (skyblock/void) to confirm what actually exists.
 - **`probe`** — render a rectangle and print pixel statistics (opacity, vegetation/water/blue sky
   ratios, top colors) for validating a render.
+- **`columns`** — print the per-column data of a rectangle (surface height range, water columns,
+  biome and surface-block shares) plus one `WorldMap::column` query for the center position:
+  ```
+  cargo run --release --example columns -- [world_dir] [center_x] [center_z] [size]
+  ```
 
 ## Architecture
 
@@ -155,9 +226,12 @@ The crate is split into small, single-purpose modules:
 - **`mapping`** — adapters that produce the model: `json` (MCA Selector color JSON, also backing the
   public `ColorTable::load*` constructors), `csv` (1.9–1.12 block/biome CSVs), and `embedded`
   (version selection and materialization of the compiled mapping blob).
-- **`render`** — the renderer: iterates chunks, scans each block column top-down for the first
-  non-transparent block, applies biome tinting, tracks water depth, and runs the shade pass (water
-  blend + slope/altitude shading).
+- **`column`** — the top-down column scan shared by everything that needs to know what a column
+  contains: which block colors it, the surface/floor/height-map heights, water depth and the biome.
+  It is the only place that decides those, so the renderer and the column API cannot disagree.
+- **`render`** — the renderer: iterates chunks, asks `column::scan` for each block column, writes the
+  colors, collects the optional per-column data, and runs the shade pass (water blend +
+  slope/altitude shading).
 - **`cache`** — an LRU cache over parsed chunks, keyed by region and indexed by chunk position, so
   panning renders reuse already-decoded chunks. Cached section colors carry the mapping's identity,
   so a cache shared across mapping tables cannot return stale colors.
@@ -221,13 +295,19 @@ A 1024×1024 render of a test world, produced by conic-worldmap:
   state-colored blocks (beds, candles, crops) fall back to the block's default color.
 - **Water handling is a top-down approximation** (waterlogged blocks, depth blending and surface
   shading as in MCA Selector's `shade` pass), not a faithful volumetric water model.
+- **Column data is surface-only.** It describes the block column that the map draws, not the blocks
+  in between: caves, ores, trees under the surface block and other interior blocks are not reported.
+- **Older worlds report ids, not names.** 1.9-1.12 worlds only yield `legacy_block`
+  (`(block_id << 4) | data`) and 1.9-1.17 worlds only yield `legacy_biome` (a numeric biome id); the
+  save stores no names for them, and the crate embeds no id-to-name table.
 - **No UI, no map stitching/export of huge areas**, and no incremental world updates.
 
 ## Future Work
 
 These are planned directions, not implemented features:
 
-- Additional rendering styles (e.g. caves, height maps, biome-only maps).
+- Additional rendering styles (e.g. caves, height maps, biome-only maps) built on the same
+  per-column data.
 - Versions before 1.9.
 - WASM integration so maps can render in a browser.
 - An interactive, pannable world viewer built on this crate.

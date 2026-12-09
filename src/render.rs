@@ -2,14 +2,15 @@
 //!
 //! Ports MCA Selector's chunk renderer (`ChunkRenderer_21w43a`) plus the
 //! post-processing shading/water pass from `TileImage.shade`. For every block
-//! column the renderer walks down from the top section to find the first
-//! non-transparent block, resolves its block + biome color, tracks the water
-//! surface, and finally blends/shades the full buffer.
+//! column [`crate::column::scan`] walks down from the top section, finds the
+//! block that colors it and tracks the water surface; this module turns those
+//! scans into pixels and finally blends/shades the whole buffer.
 
 use std::collections::BTreeSet;
 
-use crate::chunk::{BiomeRef, BlockRef, BlockState, Chunk, Section};
-use crate::color::{apply_tint, BiomeDef, BlockDef, ColorTable, TintKind, UNKNOWN_BIOME};
+use crate::chunk::Chunk;
+use crate::color::{BlockDef, ColorTable};
+use crate::column::{self, ColumnData};
 use crate::error::WorldError;
 use crate::RegionCache;
 
@@ -44,6 +45,12 @@ pub struct RenderOptions {
     pub shading: bool,
     /// Part of shading: lighten terrain by altitude (0 at sea level).
     pub altitude_shading: bool,
+    /// Also collect per-column data into [`RenderResult::columns`].
+    ///
+    /// Off by default: the data costs 24 bytes per pixel (24 MB for a
+    /// 1024x1024 render), and a caller that only wants the bitmap should not
+    /// pay for it.
+    pub columns: bool,
 }
 
 impl Default for RenderOptions {
@@ -52,6 +59,7 @@ impl Default for RenderOptions {
             water: true,
             shading: true,
             altitude_shading: true,
+            columns: false,
         }
     }
 }
@@ -66,6 +74,11 @@ pub struct RenderResult {
     /// is reported as `"<unparsed palette entry>"` and means the chunk palette
     /// used an encoding this build does not understand.
     pub unknown_blocks: Vec<String>,
+    /// Per-column data for the same rectangle and in the same row-major order
+    /// as `pixels`: heights, water, biome and surface block per block column.
+    ///
+    /// `None` unless [`RenderOptions::columns`] is set.
+    pub columns: Option<ColumnData>,
 }
 
 /// Marker used in [`RenderResult::unknown_blocks`] for palette entries whose
@@ -91,10 +104,7 @@ pub fn render(
     let max_x = min_x + request.width as i32;
     let max_z = min_z + request.height as i32;
 
-    let mut surface = vec![0u32; w * h];
-    let mut floor = vec![0u32; w * h];
-    let mut terrain_h = vec![0i32; w * h];
-    let mut water_h = vec![0i32; w * h];
+    let mut buffers = Buffers::new(w, h, min_x, min_z, options.columns);
     let mut unknown_blocks = BTreeSet::new();
 
     let min_cx = min_x >> 4;
@@ -120,18 +130,15 @@ pub fn render(
                 min_z,
                 w,
                 h,
-                &mut surface,
-                &mut floor,
-                &mut terrain_h,
-                &mut water_h,
+                &mut buffers,
             );
         }
     }
 
-    shade_pass(&mut surface, &floor, &terrain_h, &water_h, w, h, options);
+    buffers.shade(w, h, options);
 
     let mut pixels = Vec::with_capacity(w * h * 4);
-    for color in surface {
+    for color in buffers.surface {
         if color == 0 {
             pixels.extend_from_slice(&[0, 0, 0, 0]);
         } else {
@@ -147,7 +154,46 @@ pub fn render(
         width: w,
         height: h,
         unknown_blocks: unknown_blocks.into_iter().collect(),
+        columns: buffers.columns,
     })
+}
+
+/// The buffers a render accumulates into: one entry per pixel, row-major.
+struct Buffers {
+    /// Color of the block that colors each column.
+    surface: Vec<u32>,
+    /// Color of the terrain under any water.
+    floor: Vec<u32>,
+    /// Terrain height per column, used by the water/shade pass.
+    terrain_y: Vec<i32>,
+    /// Water surface height per column, used by the water/shade pass.
+    water_y: Vec<i32>,
+    /// Per-column data of the same grid, only when requested.
+    columns: Option<ColumnData>,
+}
+
+impl Buffers {
+    fn new(w: usize, h: usize, min_x: i32, min_z: i32, columns: bool) -> Buffers {
+        Buffers {
+            surface: vec![0u32; w * h],
+            floor: vec![0u32; w * h],
+            terrain_y: vec![0i32; w * h],
+            water_y: vec![0i32; w * h],
+            columns: columns.then(|| ColumnData::new(min_x, min_z, w, h)),
+        }
+    }
+
+    fn shade(&mut self, w: usize, h: usize, options: &RenderOptions) {
+        shade_pass(
+            &mut self.surface,
+            &self.floor,
+            &self.terrain_y,
+            &self.water_y,
+            w,
+            h,
+            options,
+        );
+    }
 }
 
 /// Collects the palette names of a chunk that the color table cannot resolve.
@@ -165,6 +211,7 @@ fn note_unknown_blocks(chunk: &Chunk, table: &ColorTable, out: &mut BTreeSet<Str
     }
 }
 
+/// Draws the part of a chunk that falls inside the requested rectangle.
 #[allow(clippy::too_many_arguments)]
 fn draw_chunk(
     chunk: &Chunk,
@@ -175,10 +222,7 @@ fn draw_chunk(
     min_z: i32,
     w: usize,
     h: usize,
-    surface: &mut [u32],
-    floor: &mut [u32],
-    terrain_h: &mut [i32],
-    water_h: &mut [i32],
+    buffers: &mut Buffers,
 ) {
     let px0 = chunk.x * 16 - min_x;
     let pz0 = chunk.z * 16 - min_z;
@@ -195,142 +239,25 @@ fn draw_chunk(
                 continue;
             }
             let index = z * w + px as usize;
-            scan_column(
-                chunk,
-                defs,
-                table,
-                options,
-                bx as usize,
-                bz as usize,
-                surface,
-                floor,
-                terrain_h,
-                water_h,
-                index,
-            );
-        }
-    }
-}
+            let scanned = column::scan(chunk, defs, table, bx as usize, bz as usize);
 
-#[allow(clippy::too_many_arguments)]
-fn scan_column(
-    chunk: &Chunk,
-    defs: &[Vec<BlockDef>],
-    table: &ColorTable,
-    options: &RenderOptions,
-    bx: usize,
-    bz: usize,
-    surface: &mut [u32],
-    floor: &mut [u32],
-    terrain_h: &mut [i32],
-    water_h: &mut [i32],
-    index: usize,
-) {
-    let mut water_depth = false;
-    'sections: for (si, section) in chunk.sections.iter().enumerate().rev() {
-        if !chunk.section_has_content(section) {
-            continue;
-        }
-        let section_defs = &defs[si];
-
-        for cy in (0..16usize).rev() {
-            let Some((block, state)) = block_at(chunk, section_defs, section, table, bx, cy, bz)
-            else {
-                continue;
-            };
-            if block.transparent {
-                continue;
-            }
-
-            let height = section.y * 16 + cy as i32;
-            let biome = biome_def(chunk, section, table, bx, cy, bz, height);
-            let color = resolve_color(&block, biome);
-
-            if options.water {
-                if !water_depth {
-                    surface[index] = color;
-                    water_h[index] = height;
-                }
-                if block.water {
-                    water_depth = true;
-                    continue;
-                } else if state.is_some_and(is_waterlogged) {
-                    surface[index] = water_color(table, biome);
-                    floor[index] = color;
-                    water_h[index] = height;
-                    terrain_h[index] = height - 1;
-                    break 'sections;
-                } else {
-                    floor[index] = color;
-                }
+            // Without water rendering the map shows the surface block's own
+            // color (water blocks are not transparent, so they keep theirs).
+            buffers.surface[index] = if options.water {
+                scanned.surface_color
             } else {
-                surface[index] = color;
+                scanned.block_color
+            };
+            if options.water {
+                buffers.floor[index] = scanned.floor_color;
+                buffers.water_y[index] = scanned.water_y;
+                buffers.terrain_y[index] = scanned.terrain_y;
             }
-            terrain_h[index] = height;
-            break 'sections;
+            if let Some(columns) = buffers.columns.as_mut() {
+                columns.set(index, &scanned);
+            }
         }
     }
-}
-
-/// Resolves the block at a local position, using the palette for the modern
-/// formats and the numeric id table for pre-flattening chunks. Also returns
-/// the palette entry (for waterlogged detection) where available.
-#[allow(clippy::too_many_arguments)]
-fn block_at<'a>(
-    chunk: &'a Chunk,
-    section_defs: &[BlockDef],
-    section: &'a Section,
-    table: &ColorTable,
-    bx: usize,
-    cy: usize,
-    bz: usize,
-) -> Option<(BlockDef, Option<&'a BlockState>)> {
-    match chunk.block_ref(section, bx, cy, bz)? {
-        BlockRef::Palette(index, state) => Some((*section_defs.get(index)?, Some(state))),
-        BlockRef::Legacy(key) => Some((table.resolve_legacy_block(key), None)),
-    }
-}
-
-/// Resolves the tint definition for a block cell: by namespaced biome palette
-/// (1.18+) or by chunk-level numeric biome id (1.9-1.17).
-fn biome_def(
-    chunk: &Chunk,
-    section: &Section,
-    table: &ColorTable,
-    bx: usize,
-    cy: usize,
-    bz: usize,
-    height: i32,
-) -> BiomeDef {
-    match chunk.biome_ref(section, bx, cy, bz, height) {
-        Some(BiomeRef::Palette(name)) => table.biome(table.resolve_biome(name)),
-        Some(BiomeRef::LegacyId(id)) => table.legacy_biome(id),
-        None => table.biome(UNKNOWN_BIOME),
-    }
-}
-
-/// Final color of a block after biome tinting.
-fn resolve_color(block: &BlockDef, biome: BiomeDef) -> u32 {
-    let tint = biome.tint(block.tint);
-    if block.tint == TintKind::None {
-        block.color
-    } else {
-        apply_tint(block.color, tint)
-    }
-}
-
-/// Color of the water surface for a given biome.
-fn water_color(table: &ColorTable, biome: BiomeDef) -> u32 {
-    let water = table.resolve_block("minecraft:water", &[]);
-    resolve_color(&water, biome)
-}
-
-/// Whether a block state is waterlogged (`waterlogged=true` property).
-fn is_waterlogged(state: &BlockState) -> bool {
-    state
-        .properties
-        .iter()
-        .any(|(k, v)| k == "waterlogged" && v == "true")
 }
 
 /// Blends water surface with the block below and applies slope/altitude
