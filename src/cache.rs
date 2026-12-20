@@ -174,19 +174,20 @@ fn ensure_loaded(
     index: usize,
     capacity: usize,
 ) {
-    let mut newly_loaded = false;
+    // A miss must not allocate a region: empty entries never count toward
+    // the loaded-chunk budget, even when panning far beyond the world.
+    if state
+        .entries
+        .get(&region)
+        .is_some_and(|entry| entry.chunks[index].is_some())
     {
-        let entry = touch_region(state, region);
-        if entry.chunks[index].is_none() {
-            if let Some(chunk) = load_chunk(region_dir, chunk_x, chunk_z) {
-                entry.chunks[index] = Some(chunk);
-                entry.defs[index] = None;
-                entry.loaded += 1;
-                newly_loaded = true;
-            }
-        }
+        touch_region(state, region);
+        return;
     }
-    if newly_loaded {
+    if let Some(chunk) = load_chunk(region_dir, chunk_x, chunk_z) {
+        let entry = touch_region(state, region);
+        entry.chunks[index] = Some(chunk);
+        entry.loaded += 1;
         state.loaded += 1;
         evict_until_below(state, capacity);
     }
@@ -251,4 +252,21 @@ pub fn ensure_world_dir(path: &std::path::Path) -> Result<(), WorldError> {
         )));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn misses_do_not_retain_empty_regions() {
+        let cache = RegionCache::new(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"));
+        for x in -32..32 {
+            assert!(cache.chunk(x * 32, 0).is_none());
+        }
+        let state = cache.state.lock().unwrap();
+        assert_eq!(state.loaded, 0);
+        assert_eq!(state.entries.len(), 0);
+        assert!(state.order.is_empty());
+    }
 }
