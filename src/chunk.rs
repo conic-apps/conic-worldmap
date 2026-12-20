@@ -6,7 +6,7 @@
 //! - `ChunkRenderer_20w17a`/`21w15a` for 1.13-1.17 (`Level.Sections` with
 //!   `Palette`/`BlockStates` plus chunk-level `Level.Biomes` integer ids),
 //! - `ChunkRenderer_15w32a` for 1.9-1.12 (`Level.Sections` with `Blocks`/
-//!   `Data` byte arrays and numeric block ids).
+//!   `Data` byte arrays and optional `Add` nibbles for numeric block ids).
 //!
 //! Palette entries are decoded by shape rather than by DataVersion, so every
 //! encoding Minecraft has shipped since 1.13 is accepted by one code path:
@@ -142,6 +142,8 @@ pub struct Section {
     pub blocks: Vec<u8>,
     /// Pre-flattening block data nibbles, 2048 bytes.
     pub data: Vec<u8>,
+    /// Optional high four bits of each legacy block ID, packed like Data.
+    pub add: Option<Box<[u8; 2048]>>,
 }
 
 impl Section {
@@ -154,6 +156,7 @@ impl Section {
             biome_data: Vec::new(),
             blocks: Vec::new(),
             data: Vec::new(),
+            add: None,
         }
     }
 
@@ -213,6 +216,7 @@ impl Section {
             biome_data,
             blocks,
             data,
+            add: None,
         }
     }
 
@@ -297,13 +301,16 @@ impl Section {
         }
         let index = y * 256 + z * 16 + x;
         let block = *self.blocks.get(index)?;
-        let nibble = self.data.get(index >> 1).copied().unwrap_or(0);
-        let data = if index & 1 == 0 {
-            nibble & 0x0F
-        } else {
-            nibble >> 4
-        };
-        Some(((block as u16) << 4) | (data as u16))
+        if index >= 4096 {
+            return None;
+        }
+        let shift = (index & 1) * 4;
+        let data = (self.data.get(index >> 1).copied().unwrap_or(0) >> shift) & 15;
+        let high = self
+            .add
+            .as_ref()
+            .map_or(0, |a| (a[index >> 1] >> shift) & 15);
+        Some((u16::from(high) << 12) | (u16::from(block) << 4) | u16::from(data))
     }
 }
 
@@ -399,11 +406,23 @@ impl Chunk {
 
         // Old worlds span y = 0..255; negative-Y sections (1.17 cave data)
         // are ignored, matching MCA Selector's 20w17a renderer.
-        let mut raw: Vec<Section> = sections
-            .iter()
-            .map(Section::from_nbt)
-            .filter(|s| s.y >= 0 && s.y <= 15)
-            .collect();
+        let mut raw = Vec::with_capacity(sections.len());
+        for tag in sections {
+            let mut section = Section::from_nbt(tag);
+            if !(0..=15).contains(&section.y) {
+                continue;
+            }
+            if !section.blocks.is_empty() {
+                if let Some(add) = tag.get("Add") {
+                    let bytes: &[u8; 2048] = add
+                        .as_byte_array()
+                        .and_then(|array| array.try_into().ok())
+                        .ok_or_else(|| WorldError::Nbt("expected 2048 bytes in Add".into()))?;
+                    section.add = Some(Box::new(*bytes));
+                }
+            }
+            raw.push(section);
+        }
         raw.sort_by_key(|s| s.y);
 
         Ok(Chunk {
@@ -638,6 +657,46 @@ mod tests {
         let biomes = chunk.legacy_biomes.as_ref().unwrap();
         // Byte-encoded int at grid index 2 (x=8, z=0, y=0) = 0x00000007 = 7.
         assert_eq!(biomes.biome_id(8, 0, 0), 7);
+    }
+
+    fn legacy_with_add(add: Nbt) -> Nbt {
+        let mut blocks = vec![0u8; 4096];
+        blocks[0] = 1;
+        blocks[1] = 255;
+        let mut data = vec![0u8; 2048];
+        data[0] = 0xf3;
+        let section = Nbt::Compound(vec![
+            ("Y".into(), Nbt::Int(0)),
+            ("Blocks".into(), Nbt::ByteArray(blocks)),
+            ("Data".into(), Nbt::ByteArray(data)),
+            ("Add".into(), add),
+        ]);
+        level_root(0, 0, vec![section], Nbt::ByteArray(vec![0; 256]))
+    }
+
+    #[test]
+    fn legacy_add_combines_high_id_and_metadata_nibbles() {
+        let mut add = vec![0; 2048];
+        add[0] = 0xf1;
+        add[2047] = 0x20;
+        let root = legacy_with_add(Nbt::ByteArray(add));
+        let chunk = Chunk::parse(&root).unwrap();
+        let section = &chunk.sections[0];
+        assert_eq!(section.legacy_block_id(0, 0, 0), Some(0x1013));
+        assert_eq!(section.legacy_block_id(1, 0, 0), Some(0xffff));
+        assert_eq!(section.legacy_block_id(2, 0, 0), Some(0));
+        assert_eq!(section.legacy_block_id(15, 15, 15), Some(0x2000));
+    }
+
+    #[test]
+    fn legacy_add_rejects_malformed_arrays() {
+        for add in [
+            Nbt::ByteArray(vec![0; 2047]),
+            Nbt::ByteArray(vec![0; 2049]),
+            Nbt::Int(1),
+        ] {
+            assert!(Chunk::parse(&legacy_with_add(add)).is_err());
+        }
     }
 
     #[test]
