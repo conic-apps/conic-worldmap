@@ -41,6 +41,12 @@ pub enum LegacyBiomes {
     Grid(Vec<i32>),
 }
 
+// Both of MCA Selector's integer formats use tint slot zero for
+// out-of-range IDs. Clamping a large ID would select slot 255.
+fn numeric_biome_id(id: i32) -> u8 {
+    u8::try_from(id).unwrap_or(0)
+}
+
 impl LegacyBiomes {
     /// Biome id for a block at local `(x, z)` and absolute height `y_abs`.
     pub fn biome_id(&self, x: usize, z: usize, y_abs: i32) -> u8 {
@@ -49,7 +55,7 @@ impl LegacyBiomes {
             LegacyBiomes::Grid(grid) => {
                 let y = y_abs.clamp(0, 255) as usize >> 2;
                 let idx = y * 16 + ((z >> 2) & 0x3) * 4 + ((x >> 2) & 0x3);
-                grid.get(idx).map(|&v| v.clamp(0, 255) as u8).unwrap_or(0)
+                grid.get(idx).copied().map(numeric_biome_id).unwrap_or(0)
             }
         }
     }
@@ -489,15 +495,24 @@ fn chunk_coords(root: &Nbt, level: Option<&Nbt>) -> Result<(i32, i32), WorldErro
 
 /// Reads the chunk-level biome storage, translating 1.15+ byte-encoded ints.
 fn legacy_biomes_from(level: &Nbt) -> Option<LegacyBiomes> {
+    // 1.13 and 1.14 use one integer per X/Z column. Only the later
+    // 4x4x4 biome grids have a vertical component.
+    fn integers(ids: impl ExactSizeIterator<Item = i32>) -> LegacyBiomes {
+        if ids.len() == 256 {
+            LegacyBiomes::Columns(ids.map(numeric_biome_id).collect())
+        } else {
+            LegacyBiomes::Grid(ids.collect())
+        }
+    }
     match level.get("Biomes") {
-        Some(Nbt::IntArray(ints)) if !ints.is_empty() => Some(LegacyBiomes::Grid(ints.clone())),
-        Some(Nbt::ByteArray(bytes)) if bytes.len() >= 1024 => Some(LegacyBiomes::Grid(
+        Some(Nbt::IntArray(ints)) if !ints.is_empty() => Some(integers(ints.iter().copied())),
+        Some(Nbt::ByteArray(bytes)) if bytes.len() >= 1024 => Some(integers(
             bytes
                 .as_chunks::<4>()
                 .0
                 .iter()
-                .map(|c| i32::from_be_bytes([c[0], c[1], c[2], c[3]]))
-                .collect(),
+                .copied()
+                .map(i32::from_be_bytes),
         )),
         Some(Nbt::ByteArray(bytes)) => Some(LegacyBiomes::Columns(bytes.clone())),
         _ => None,
@@ -606,6 +621,43 @@ mod tests {
         let biomes = chunk.legacy_biomes.as_ref().unwrap();
         assert_eq!(biomes.biome_id(3, 4, 0), 2);
         assert_eq!(biomes.biome_id(0, 0, 0), 0);
+    }
+
+    #[test]
+    fn integer_biome_columns_do_not_depend_on_height() {
+        let mut columns = vec![0i32; 256];
+        columns[4 * 16 + 3] = 19;
+        columns[4 * 16 + 2] = 4;
+        let bytes: Vec<_> = columns.iter().flat_map(|v| v.to_be_bytes()).collect();
+        for biomes in [Nbt::IntArray(columns), Nbt::ByteArray(bytes)] {
+            let root = level_root(
+                0,
+                0,
+                vec![palette_section(0, vec!["minecraft:stone"], Vec::new())],
+                biomes,
+            );
+            let chunk = Chunk::parse(&root).unwrap();
+            let biomes = chunk.legacy_biomes.as_ref().unwrap();
+            for y in [0, 63, 255] {
+                assert_eq!(biomes.biome_id(3, 4, y), 19);
+                assert_eq!(biomes.biome_id(2, 4, y), 4);
+            }
+        }
+    }
+
+    #[test]
+    fn numeric_biome_tints_use_zero_for_out_of_range_ids() {
+        for id in [i32::MIN, -1, 0, 1, 127, 128, 254, 255, 256, 65537, i32::MAX] {
+            let expected = if (0..=255).contains(&id) { id as u8 } else { 0 };
+            for count in [256, 1024] {
+                let bytes = id.to_be_bytes().repeat(count);
+                for array in [Nbt::IntArray(vec![id; count]), Nbt::ByteArray(bytes)] {
+                    let level = Nbt::Compound(vec![("Biomes".into(), array)]);
+                    let biomes = legacy_biomes_from(&level).unwrap();
+                    assert_eq!(biomes.biome_id(15, 15, 255), expected, "{id}");
+                }
+            }
+        }
     }
 
     #[test]
