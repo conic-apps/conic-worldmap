@@ -41,6 +41,12 @@ pub enum LegacyBiomes {
     Grid(Vec<i32>),
 }
 
+// Both of MCA Selector's integer formats use tint slot zero for
+// out-of-range IDs. Clamping a large ID would select slot 255.
+fn numeric_biome_id(id: i32) -> u8 {
+    u8::try_from(id).unwrap_or(0)
+}
+
 impl LegacyBiomes {
     /// Biome id for a block at local `(x, z)` and absolute height `y_abs`.
     pub fn biome_id(&self, x: usize, z: usize, y_abs: i32) -> u8 {
@@ -49,7 +55,7 @@ impl LegacyBiomes {
             LegacyBiomes::Grid(grid) => {
                 let y = y_abs.clamp(0, 255) as usize >> 2;
                 let idx = y * 16 + ((z >> 2) & 0x3) * 4 + ((x >> 2) & 0x3);
-                grid.get(idx).map(|&v| v.clamp(0, 255) as u8).unwrap_or(0)
+                grid.get(idx).copied().map(numeric_biome_id).unwrap_or(0)
             }
         }
     }
@@ -493,7 +499,7 @@ fn legacy_biomes_from(level: &Nbt) -> Option<LegacyBiomes> {
     // 4x4x4 biome grids have a vertical component.
     fn integers(ids: impl ExactSizeIterator<Item = i32>) -> LegacyBiomes {
         if ids.len() == 256 {
-            LegacyBiomes::Columns(ids.map(|id| u8::try_from(id).unwrap_or(0)).collect())
+            LegacyBiomes::Columns(ids.map(numeric_biome_id).collect())
         } else {
             LegacyBiomes::Grid(ids.collect())
         }
@@ -635,6 +641,21 @@ mod tests {
             for y in [0, 63, 255] {
                 assert_eq!(biomes.biome_id(3, 4, y), 19);
                 assert_eq!(biomes.biome_id(2, 4, y), 4);
+            }
+        }
+    }
+
+    #[test]
+    fn numeric_biome_tints_use_zero_for_out_of_range_ids() {
+        for id in [i32::MIN, -1, 0, 1, 127, 128, 254, 255, 256, 65537, i32::MAX] {
+            let expected = if (0..=255).contains(&id) { id as u8 } else { 0 };
+            for count in [256, 1024] {
+                let bytes = id.to_be_bytes().repeat(count);
+                for array in [Nbt::IntArray(vec![id; count]), Nbt::ByteArray(bytes)] {
+                    let level = Nbt::Compound(vec![("Biomes".into(), array)]);
+                    let biomes = legacy_biomes_from(&level).unwrap();
+                    assert_eq!(biomes.biome_id(15, 15, 255), expected, "{id}");
+                }
             }
         }
     }
